@@ -1,0 +1,2349 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>便携式超净气流罩测试数据采集工具</title>
+<style>
+/* ============================================================
+   RESET & BASE
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 15px;
+  color: #1e293b;
+  background: #f5f7fa;
+  line-height: 1.5;
+}
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+.app-header {
+  background: linear-gradient(135deg, #1e40af 0%, #2563eb 50%, #3b82f6 100%);
+  color: #fff;
+  padding: 18px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.app-header h1 { font-size: 20px; font-weight: 600; letter-spacing: 0.5px; }
+.app-header .subtitle { font-size: 13px; opacity: 0.85; margin-top: 2px; }
+
+/* ============================================================
+   CONFIGURATION BAR
+   ============================================================ */
+.config-bar {
+  background: #fff;
+  border-bottom: 1px solid #e2e8f0;
+  padding: 14px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: flex-end;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+.config-group { display: flex; flex-direction: column; gap: 3px; }
+.config-group label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+.config-group select,
+.config-group input {
+  padding: 6px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 14px;
+  background: #fff;
+  color: #1e293b;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.config-group select:focus,
+.config-group input:focus { border-color: #2563eb; box-shadow: 0 0 0 2px rgba(37,99,235,0.15); }
+.config-group input.dim-input { width: 70px; }
+.config-group input.grid-input { width: 55px; }
+.config-group input.meta-input { width: 130px; }
+.config-group .dim-pair,
+.config-group .grid-pair { display: flex; align-items: center; gap: 4px; }
+.dim-sep { color: #94a3b8; font-weight: 600; }
+.measure-note {
+  font-size: 11px;
+  color: #64748b;
+  margin-top: 3px;
+  max-width: 240px;
+  line-height: 1.3;
+  font-style: italic;
+}
+.btn {
+  padding: 7px 16px;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+}
+.btn:active { transform: scale(0.97); }
+.btn-primary { background: #2563eb; color: #fff; }
+.btn-primary:hover { background: #1d4ed8; }
+.btn-danger { background: #ef4444; color: #fff; }
+.btn-danger:hover { background: #dc2626; }
+.btn-outline { background: #fff; color: #2563eb; border: 1px solid #2563eb; }
+.btn-outline:hover { background: #eff6ff; }
+.btn-sm { padding: 5px 12px; font-size: 13px; }
+
+/* ============================================================
+   MAIN TABS
+   ============================================================ */
+.main-content { padding: 16px 24px 100px; max-width: 1400px; margin: 0 auto; }
+.tabs-bar {
+  display: flex;
+  gap: 0;
+  border-bottom: 2px solid #e2e8f0;
+  margin-bottom: 16px;
+}
+.tab-btn {
+  padding: 10px 28px;
+  background: none;
+  border: none;
+  font-size: 15px;
+  font-weight: 500;
+  color: #64748b;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  transition: color 0.2s, border-color 0.2s;
+}
+.tab-btn:hover { color: #2563eb; }
+.tab-btn.active { color: #2563eb; border-bottom-color: #2563eb; font-weight: 600; }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* ============================================================
+   CARDS
+   ============================================================ */
+.card {
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+  padding: 18px;
+  margin-bottom: 16px;
+}
+.card-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #334155;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+/* ============================================================
+   SUB-TABS (distance planes, locations)
+   ============================================================ */
+.sub-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.sub-tab-btn {
+  padding: 6px 16px;
+  border: 1px solid #cbd5e1;
+  border-radius: 20px;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  color: #475569;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.sub-tab-btn:hover { border-color: #2563eb; color: #2563eb; }
+.sub-tab-btn.active {
+  background: #2563eb;
+  color: #fff;
+  border-color: #2563eb;
+}
+
+/* ============================================================
+   TABLES
+   ============================================================ */
+.table-wrap { overflow-x: auto; margin-bottom: 12px; }
+table.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+table.data-table thead th {
+  background: #f1f5f9;
+  padding: 8px 10px;
+  text-align: center;
+  font-weight: 600;
+  color: #475569;
+  border-bottom: 2px solid #e2e8f0;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  white-space: nowrap;
+}
+table.data-table tbody td {
+  padding: 5px 6px;
+  text-align: center;
+  border-bottom: 1px solid #f1f5f9;
+}
+table.data-table tbody tr:nth-child(odd) { background: #fff; }
+table.data-table tbody tr:nth-child(even) { background: #f8fafc; }
+table.data-table tbody tr:hover { background: #eff6ff; }
+table.data-table td.readonly {
+  background: #f1f5f9;
+  color: #64748b;
+  font-size: 13px;
+}
+table.data-table input[type="number"],
+table.data-table input[type="text"] {
+  width: 100%;
+  min-width: 60px;
+  padding: 5px 6px;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  font-size: 13px;
+  text-align: center;
+  outline: none;
+  background: #fff;
+  transition: border-color 0.2s;
+}
+table.data-table input:focus { border-color: #2563eb; box-shadow: 0 0 0 2px rgba(37,99,235,0.12); }
+table.data-table input.invalid { border-color: #ef4444; background: #fef2f2; }
+table.data-table td.mean-cell { font-weight: 600; color: #2563eb; }
+table.data-table input.note-input { min-width: 80px; text-align: left; }
+table.data-table td.zone-cell-base {
+  line-height: 1;
+  width: 32px;
+  padding: 4px 2px;
+}
+table.data-table tbody tr.row-in-outlet {
+  background: #eff6ff !important;
+}
+table.data-table tbody tr.row-in-outlet:hover {
+  background: #dbeafe !important;
+}
+.zone-legend {
+  font-size: 12px;
+  color: #64748b;
+  margin-top: 8px;
+  padding: 6px 10px;
+  background: #f8fafc;
+  border-radius: 6px;
+  border: 1px solid #e2e8f0;
+  display: inline-block;
+}
+.zone-legend .dot-in { color: #2563eb; font-weight: 700; }
+.zone-legend .dot-out { color: #94a3b8; font-weight: 700; }
+.stats-section {
+  margin-top: 12px;
+}
+.stats-section-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #475569;
+  margin-bottom: 6px;
+  padding-left: 4px;
+  border-left: 3px solid #2563eb;
+  padding-left: 8px;
+}
+.stats-section-title.outlet-title {
+  border-left-color: #16a34a;
+}
+
+/* ============================================================
+   STATS PANEL
+   ============================================================ */
+.stats-panel {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+.stat-item {
+  background: #f8fafc;
+  border-radius: 8px;
+  padding: 10px 14px;
+  border: 1px solid #e2e8f0;
+}
+.stat-label { font-size: 12px; color: #64748b; margin-bottom: 2px; }
+.stat-value { font-size: 18px; font-weight: 700; color: #1e293b; }
+.stat-value.blue { color: #2563eb; }
+.progress-bar-wrap {
+  grid-column: 1 / -1;
+  background: #e2e8f0;
+  border-radius: 8px;
+  height: 22px;
+  overflow: hidden;
+  position: relative;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #2563eb, #3b82f6);
+  border-radius: 8px;
+  transition: width 0.3s;
+  min-width: 0;
+}
+.progress-bar-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: #334155;
+}
+
+/* ============================================================
+   PARTICLE SUMMARY
+   ============================================================ */
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+.summary-cell {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 6px;
+  padding: 8px;
+  text-align: center;
+}
+.summary-cell .sz { font-size: 11px; color: #64748b; }
+.summary-cell .val { font-size: 16px; font-weight: 700; color: #16a34a; }
+.summary-cell.neg .val { color: #ef4444; }
+.summary-cell.neg { background: #fef2f2; border-color: #fecaca; }
+
+/* ============================================================
+   BOTTOM ACTION BAR
+   ============================================================ */
+.action-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #fff;
+  border-top: 1px solid #e2e8f0;
+  padding: 10px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  box-shadow: 0 -2px 8px rgba(0,0,0,0.06);
+  z-index: 100;
+}
+.action-bar .save-status {
+  font-size: 13px;
+  color: #64748b;
+  margin-right: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.action-bar .save-status .dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: #22c55e;
+  display: inline-block;
+}
+.action-bar .save-status .dot.unsaved { background: #f59e0b; }
+.hidden-file-input { display: none; }
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+.app-footer {
+  text-align: center;
+  padding: 12px;
+  font-size: 12px;
+  color: #94a3b8;
+  position: fixed;
+  bottom: 60px;
+  right: 24px;
+  pointer-events: none;
+}
+
+/* ============================================================
+   SVG DIAGRAM (Grid Preview / Particle Location)
+   ============================================================ */
+.svg-diagram-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.coord-note-box {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-left: 4px solid #2563eb;
+  border-radius: 6px;
+  padding: 10px 14px;
+  font-size: 13px;
+  color: #1e40af;
+  line-height: 1.7;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto 12px;
+}
+.coord-note-box .coord-note-title {
+  font-weight: 700;
+  margin-bottom: 4px;
+  font-size: 14px;
+  color: #1e3a8a;
+}
+.coord-note-box ul {
+  list-style: none;
+  padding-left: 4px;
+}
+.coord-note-box li {
+  padding: 1px 0;
+}
+.svg-diagram-wrap {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  overflow-x: auto;
+}
+.svg-diagram-wrap svg {
+  max-width: 100%;
+  height: auto;
+  background: #fafbfc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+.svg-part-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 12px;
+  overflow-x: auto;
+}
+.svg-part-wrap svg {
+  max-width: 100%;
+  height: auto;
+  background: #fafbfc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+.grid-svg-grid-point {
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.grid-svg-grid-point.inside {
+  fill: #2563eb;
+  stroke: #1e3a8a;
+  stroke-width: 0.8;
+}
+.grid-svg-grid-point.outside {
+  fill: #fff;
+  stroke: #94a3b8;
+  stroke-width: 1.5;
+}
+.grid-svg-grid-point.highlighted {
+  stroke: #facc15;
+  stroke-width: 3;
+}
+.grid-svg-grid-point:hover {
+  stroke: #f59e0b;
+  stroke-width: 2.5;
+}
+.part-svg-point.highlighted {
+  stroke: #facc15;
+  stroke-width: 3;
+}
+table.data-table td.zone-cell.in-outlet {
+  background: #dbeafe;
+  color: #1d4ed8;
+  font-weight: 700;
+  font-size: 13px;
+  border-radius: 3px;
+}
+table.data-table td.zone-cell {
+  font-size: 13px;
+  background: #f1f5f9;
+  color: #64748b;
+  font-weight: 600;
+}
+.zone-legend .zone-label-in {
+  color: #1d4ed8;
+  background: #dbeafe;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-weight: 700;
+}
+.zone-legend .zone-label-out {
+  color: #64748b;
+  background: #f1f5f9;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-weight: 700;
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 900px) {
+  .config-bar { padding: 10px 12px; gap: 10px; }
+  .main-content { padding: 12px 12px 100px; }
+  .app-header { padding: 14px 16px; }
+  .app-header h1 { font-size: 17px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     HEADER
+     ============================================================ -->
+<header class="app-header">
+  <div>
+    <h1>便携式超净气流罩 -- 测试数据采集</h1>
+    <div class="subtitle">Portable Ultraclean Airflow Canopy - Test Data Collection</div>
+  </div>
+</header>
+
+<!-- ============================================================
+     CONFIGURATION BAR
+     ============================================================ -->
+<div class="config-bar" id="configBar">
+  <div class="config-group">
+    <label>原型选择</label>
+    <select id="cfgPrototype">
+      <option value="P1">P1</option>
+      <option value="P2">P2</option>
+      <option value="P3">P3</option>
+    </select>
+  </div>
+  <div class="config-group">
+    <label>物理出口 (mm)</label>
+    <div class="dim-pair">
+      <input type="number" id="cfgOutletW" class="dim-input" min="1" step="1" title="实际设备出口尺寸">
+      <span class="dim-sep">&times;</span>
+      <input type="number" id="cfgOutletH" class="dim-input" min="1" step="1" title="实际设备出口尺寸">
+    </div>
+  </div>
+  <div class="config-group">
+    <label>测量区域 (mm)</label>
+    <div class="dim-pair">
+      <input type="number" id="cfgMeasureW" class="dim-input" min="1" step="1" title="网格覆盖的测量区域">
+      <span class="dim-sep">&times;</span>
+      <input type="number" id="cfgMeasureH" class="dim-input" min="1" step="1" title="网格覆盖的测量区域">
+    </div>
+    <div class="measure-note">📏 测量区域通常略大于出口以捕捉射流扩散 (Rajaratnam 1976, ISO 14644-3)</div>
+  </div>
+  <div class="config-group">
+    <label>网格 (列&times;行)</label>
+    <div class="grid-pair">
+      <input type="number" id="cfgCols" class="grid-input" min="2" max="20" step="1">
+      <span class="dim-sep">&times;</span>
+      <input type="number" id="cfgRows" class="grid-input" min="2" max="20" step="1">
+    </div>
+  </div>
+  <div class="config-group">
+    <label>日期</label>
+    <input type="date" id="cfgDate" class="meta-input">
+  </div>
+  <div class="config-group">
+    <label>操作员</label>
+    <input type="text" id="cfgOperator" class="meta-input" placeholder="姓名">
+  </div>
+  <div class="config-group">
+    <label>风扇转速</label>
+    <input type="text" id="cfgFanSpeed" class="meta-input" placeholder="e.g. 1200 RPM">
+  </div>
+  <div class="config-group" style="justify-content:flex-end;">
+    <button class="btn btn-primary" id="btnApplyGrid">应用网格</button>
+  </div>
+</div>
+
+<!-- ============================================================
+     MAIN CONTENT AREA
+     ============================================================ -->
+<div class="main-content">
+
+  <!-- Main Tabs -->
+  <div class="tabs-bar" id="mainTabs">
+    <button class="tab-btn active" data-tab="velocity">风速 (Velocity)</button>
+    <button class="tab-btn" data-tab="particles">颗粒 (Particles)</button>
+    <button class="tab-btn" data-tab="noise">噪音 (Noise)</button>
+  </div>
+
+  <!-- ====================== TAB 1: VELOCITY ====================== -->
+  <div class="tab-panel active" id="panel-velocity">
+
+    <!-- Visual Grid Preview Card -->
+    <div class="card svg-diagram-card">
+      <div class="card-title" style="align-self:flex-start;width:100%;">网格布局示意图 (Grid Layout Preview)</div>
+      <div class="coord-note-box">
+        <div class="coord-note-title">📐 坐标系说明</div>
+        <ul>
+          <li>• <strong>观察方向</strong>：从原型机下方向上看出口面（气流从上方流下来）</li>
+          <li>• <strong>原点 (X=0, Y=0)</strong>：测量区域的<strong>【左下角】</strong></li>
+          <li>• <strong>X 轴</strong>：向右增长 → 对应出口的水平方向</li>
+          <li>• <strong>Y 轴</strong>：向上增长 → 对应出口的垂直方向</li>
+          <li>• 网格点从 (0,0) 开始，按行扫描填写</li>
+        </ul>
+      </div>
+      <div class="svg-diagram-wrap">
+        <svg id="gridPreviewSVG" width="420" height="380" viewBox="0 0 420 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="网格布局示意图"></svg>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">距离平面选择</div>
+      <div class="sub-tabs" id="velDistTabs">
+        <button class="sub-tab-btn active" data-dist="5">D1 (5cm)</button>
+        <button class="sub-tab-btn" data-dist="15">D2 (15cm)</button>
+        <button class="sub-tab-btn" data-dist="30">D3 (30cm)</button>
+        <button class="sub-tab-btn" data-dist="60">D4 (60cm)</button>
+        <button class="sub-tab-btn" data-dist="100">D5 (100cm)</button>
+        <button class="sub-tab-btn" data-dist="150">D6 (150cm)</button>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table" id="velTable">
+          <thead>
+            <tr>
+              <th>点号</th><th>X (mm)</th><th>Y (mm)</th><th>区</th>
+              <th>第1次 (m/s)</th><th>第2次 (m/s)</th><th>第3次 (m/s)</th>
+              <th>均值</th><th>备注</th>
+            </tr>
+          </thead>
+          <tbody id="velTableBody"></tbody>
+        </table>
+      </div>
+      <div class="zone-legend">
+        <span class="zone-label-in">内</span> = 出口投影内 (关键CV指标) &nbsp;|&nbsp; <span class="zone-label-out">外</span> = 出口投影外 (用于观察射流扩散)
+      </div>
+      <div class="stats-section">
+        <div class="stats-section-title">全部测点 (整个测量区域)</div>
+        <div class="stats-panel" id="velStatsAll">
+          <div class="stat-item"><div class="stat-label">平面均速 (m/s)</div><div class="stat-value blue" id="statMeanAll">-</div></div>
+          <div class="stat-item"><div class="stat-label">空间标准差</div><div class="stat-value" id="statStdAll">-</div></div>
+          <div class="stat-item"><div class="stat-label">CV (%)</div><div class="stat-value" id="statCVAll">-</div></div>
+          <div class="stat-item"><div class="stat-label">最大值 (m/s)</div><div class="stat-value" id="statMaxAll">-</div></div>
+          <div class="stat-item"><div class="stat-label">最小值 (m/s)</div><div class="stat-value" id="statMinAll">-</div></div>
+          <div class="stat-item"><div class="stat-label">已填点数/总点数</div><div class="stat-value" id="statFilledAll">0/0</div></div>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar-fill" id="velProgress" style="width:0%"></div>
+            <div class="progress-bar-text" id="velProgressText">0%</div>
+          </div>
+        </div>
+      </div>
+      <div class="stats-section">
+        <div class="stats-section-title outlet-title">出口投影内 (关键CV指标)</div>
+        <div class="stats-panel" id="velStatsOutlet">
+          <div class="stat-item"><div class="stat-label">平面均速 (m/s)</div><div class="stat-value blue" id="statMeanOut">-</div></div>
+          <div class="stat-item"><div class="stat-label">空间标准差</div><div class="stat-value" id="statStdOut">-</div></div>
+          <div class="stat-item"><div class="stat-label">CV (%)</div><div class="stat-value" id="statCVOut">-</div></div>
+          <div class="stat-item"><div class="stat-label">最大值 (m/s)</div><div class="stat-value" id="statMaxOut">-</div></div>
+          <div class="stat-item"><div class="stat-label">最小值 (m/s)</div><div class="stat-value" id="statMinOut">-</div></div>
+          <div class="stat-item"><div class="stat-label">出口内点数</div><div class="stat-value" id="statFilledOut">0/0</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================== TAB 2: PARTICLES ====================== -->
+  <div class="tab-panel" id="panel-particles">
+    <!-- Global Ambient Baseline (one-time measurement) -->
+    <div class="card" style="background:#fefce8;border-color:#fde68a;">
+      <div class="card-title">🌫 环境基线 (Ambient Baseline)</div>
+      <div style="font-size:12px;color:#854d0e;margin-bottom:8px;">
+        全局基线，仅测一次（设备关闭，房间稳定后）。所有距离/位置的颗粒削减率都使用这组数据计算。
+      </div>
+      <div class="table-wrap">
+        <table class="data-table" id="partAmbientTable">
+          <thead>
+            <tr>
+              <th>次数</th>
+              <th>&ge;0.3&mu;m</th><th>&ge;0.5&mu;m</th><th>&ge;1.0&mu;m</th>
+              <th>&ge;2.0&mu;m</th><th>&ge;5.0&mu;m</th><th>&ge;10&mu;m</th>
+            </tr>
+          </thead>
+          <tbody id="partAmbientTableBody"></tbody>
+        </table>
+      </div>
+      <div style="font-size:12px;color:#64748b;margin-top:6px;" id="partAmbientMeanLine">
+        基线均值: 待填入
+      </div>
+    </div>
+
+    <!-- Per-distance, per-location samples -->
+    <div class="card">
+      <div class="card-title">距离选择</div>
+      <div class="sub-tabs" id="partDistTabs">
+        <button class="sub-tab-btn" data-dist="5">5 cm</button>
+        <button class="sub-tab-btn" data-dist="15">15 cm</button>
+        <button class="sub-tab-btn active" data-dist="30">30 cm</button>
+        <button class="sub-tab-btn" data-dist="60">60 cm</button>
+        <button class="sub-tab-btn" data-dist="100">100 cm</button>
+        <button class="sub-tab-btn" data-dist="150">150 cm</button>
+      </div>
+      <div class="card-title">位置选择</div>
+      <div class="sub-tabs" id="partLocTabs">
+        <button class="sub-tab-btn active" data-loc="C">C</button>
+        <button class="sub-tab-btn" data-loc="E1">E1</button>
+        <button class="sub-tab-btn" data-loc="E2">E2</button>
+        <button class="sub-tab-btn" data-loc="E3">E3</button>
+        <button class="sub-tab-btn" data-loc="E4">E4</button>
+      </div>
+      <div class="svg-part-wrap">
+        <svg id="partLocSVG" width="280" height="220" viewBox="0 0 280 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="颗粒测点位置示意图"></svg>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table" id="partTable">
+          <thead>
+            <tr>
+              <th>条件</th>
+              <th>&ge;0.3&mu;m</th><th>&ge;0.5&mu;m</th><th>&ge;1.0&mu;m</th>
+              <th>&ge;2.0&mu;m</th><th>&ge;5.0&mu;m</th><th>&ge;10&mu;m</th>
+            </tr>
+          </thead>
+          <tbody id="partTableBody"></tbody>
+        </table>
+      </div>
+      <div class="card-title" style="margin-top:8px;">颗粒削减率 (%)</div>
+      <div class="summary-grid" id="partSummary"></div>
+    </div>
+  </div>
+
+  <!-- ====================== TAB 3: NOISE ====================== -->
+  <div class="tab-panel" id="panel-noise">
+    <!-- Global Ambient Baseline (one-time measurement) -->
+    <div class="card" style="background:#fefce8;border-color:#fde68a;">
+      <div class="card-title">🌫 环境噪音基线 (Ambient Baseline)</div>
+      <div style="font-size:12px;color:#854d0e;margin-bottom:8px;">
+        全局基线，仅测一次（设备关闭，房间稳定后）。所有距离的噪音对比均使用这组数据。
+      </div>
+      <div class="table-wrap">
+        <table class="data-table" id="noiseAmbientTable">
+          <thead>
+            <tr>
+              <th>次数</th>
+              <th>dB(A)</th>
+            </tr>
+          </thead>
+          <tbody id="noiseAmbientTableBody"></tbody>
+        </table>
+      </div>
+      <div style="font-size:12px;color:#64748b;margin-top:6px;" id="noiseAmbientMeanLine">
+        基线均值: 待填入
+      </div>
+    </div>
+
+    <!-- Per-distance device-on measurements -->
+    <div class="card">
+      <div class="card-title">距离选择（设备开启，最大速度）</div>
+      <div class="sub-tabs" id="noiseDistTabs">
+        <button class="sub-tab-btn" data-dist="5">5 cm</button>
+        <button class="sub-tab-btn" data-dist="15">15 cm</button>
+        <button class="sub-tab-btn active" data-dist="30">30 cm</button>
+        <button class="sub-tab-btn" data-dist="60">60 cm</button>
+        <button class="sub-tab-btn" data-dist="100">100 cm</button>
+        <button class="sub-tab-btn" data-dist="150">150 cm</button>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table" id="noiseTable">
+          <thead>
+            <tr>
+              <th>次数</th>
+              <th>dB(A)</th>
+            </tr>
+          </thead>
+          <tbody id="noiseTableBody"></tbody>
+        </table>
+      </div>
+      <div style="font-size:12px;color:#64748b;margin-top:4px;">
+        💡 直接填读数。测一次填一行也行，多测几次会自动取均值。
+      </div>
+      <div class="card-title" style="margin-top:8px;">本距离均值 / 与基线对比</div>
+      <div class="stats-panel" id="noiseStats"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ============================================================
+     BOTTOM ACTION BAR
+     ============================================================ -->
+<div class="action-bar" id="actionBar">
+  <div class="save-status">
+    <span class="dot" id="saveDot"></span>
+    <span id="saveStatusText">自动保存状态: 就绪</span>
+  </div>
+  <button class="btn btn-outline btn-sm" id="btnSaveJSON">保存文件 (JSON)</button>
+  <button class="btn btn-outline btn-sm" id="btnLoadJSON">加载文件 (JSON)</button>
+  <input type="file" accept=".json" class="hidden-file-input" id="fileInputJSON">
+  <button class="btn btn-outline btn-sm" id="btnExportVel">导出风速CSV</button>
+  <button class="btn btn-outline btn-sm" id="btnExportPart">导出颗粒CSV</button>
+  <button class="btn btn-outline btn-sm" id="btnExportNoise">导出噪音CSV</button>
+  <button class="btn btn-primary btn-sm" id="btnExportAll">导出全部CSV</button>
+  <button class="btn btn-danger btn-sm" id="btnClear">清空数据</button>
+</div>
+
+<!-- Version footer -->
+<div class="app-footer">v1.4 (噪音简化为单列 dB(A))</div>
+
+<!-- ============================================================
+     JAVASCRIPT
+     ============================================================ -->
+<script>
+(function() {
+"use strict";
+
+/* =============================================================
+   PROTOTYPE DEFAULTS
+   outletW/outletH = physical outlet dimensions
+   measureW/measureH = measurement coverage area (typically larger)
+   cols/rows = grid covering the measurement area
+   ============================================================= */
+var PROTO_DEFAULTS = {
+  P1: { outletW: 176, outletH: 126, measureW: 200, measureH: 150, cols: 6, rows: 5 },
+  P2: { outletW: 203, outletH: 203, measureW: 280, measureH: 280, cols: 8, rows: 8 },
+  P3: { outletW: 203, outletH: 203, measureW: 280, measureH: 280, cols: 8, rows: 8 }
+};
+
+var VEL_DISTANCES = [5, 15, 30, 60, 100, 150];
+var PART_DISTANCES = [5, 15, 30, 60, 100, 150];
+var PART_LOCATIONS = ["C", "E1", "E2", "E3", "E4"];
+var PART_CONDITIONS = ["Sample1", "Sample2", "Sample3"];
+var PART_COND_LABELS = ["样本1", "样本2", "样本3"];
+var PART_SIZE_BINS = ["ge_0.3um", "ge_0.5um", "ge_1.0um", "ge_2.0um", "ge_5.0um", "ge_10um"];
+var PART_SIZE_LABELS = ["\u22650.3\u03bcm", "\u22650.5\u03bcm", "\u22651.0\u03bcm", "\u22652.0\u03bcm", "\u22655.0\u03bcm", "\u226510\u03bcm"];
+var NOISE_DISTANCES = [5, 15, 30, 60, 100, 150];
+
+/* =============================================================
+   STATE
+   ============================================================= */
+var state = {
+  prototype: "P1",
+  outletW: 176,    // physical outlet width (mm)
+  outletH: 126,    // physical outlet height (mm)
+  measureW: 200,   // measurement area width (mm) - grid covers this
+  measureH: 150,   // measurement area height (mm) - grid covers this
+  cols: 6,
+  rows: 5,
+  date: todayStr(),
+  operator: "",
+  fanSpeed: "",
+  activeVelDist: 5,
+  activePartDist: 30,
+  activePartLoc: "C",
+  activeNoiseDist: 30,
+  velocity: {},   // { "5": { points: [{x,y,run1,run2,run3,note,inOutlet},...] }, ... }
+  particles: {},  // { "30_C": { Sample1:[null x6], Sample2:[...], Sample3:[...] }, ... }
+  particlesAmbient: [], // [ [null x6], [null x6], [null x6] ]  -- 3 ambient runs (global)
+  noise: {},      // { "30": [{lmin,lmax,leq},{},{}], "60": [...], ... } per-distance
+  noiseAmbient: []  // [ {lmin,lmax,leq}, {}, {} ]  -- 3 ambient runs (global)
+};
+
+function todayStr() {
+  var d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+}
+
+/* =============================================================
+   DOM REFERENCES
+   ============================================================= */
+var elProto = document.getElementById("cfgPrototype");
+var elOutletW = document.getElementById("cfgOutletW");
+var elOutletH = document.getElementById("cfgOutletH");
+var elMeasureW = document.getElementById("cfgMeasureW");
+var elMeasureH = document.getElementById("cfgMeasureH");
+var elCols = document.getElementById("cfgCols");
+var elRows = document.getElementById("cfgRows");
+var elDate = document.getElementById("cfgDate");
+var elOperator = document.getElementById("cfgOperator");
+var elFanSpeed = document.getElementById("cfgFanSpeed");
+var elApplyGrid = document.getElementById("btnApplyGrid");
+
+var velDistTabs = document.getElementById("velDistTabs");
+var velTableBody = document.getElementById("velTableBody");
+var partDistTabs = document.getElementById("partDistTabs");
+var partLocTabs = document.getElementById("partLocTabs");
+var partTableBody = document.getElementById("partTableBody");
+var partSummary = document.getElementById("partSummary");
+var partAmbientTableBody = document.getElementById("partAmbientTableBody");
+var partAmbientMeanLine = document.getElementById("partAmbientMeanLine");
+var noiseTableBody = document.getElementById("noiseTableBody");
+var noiseStats = document.getElementById("noiseStats");
+var noiseDistTabs = document.getElementById("noiseDistTabs");
+var noiseAmbientTableBody = document.getElementById("noiseAmbientTableBody");
+var noiseAmbientMeanLine = document.getElementById("noiseAmbientMeanLine");
+
+/* =============================================================
+   DEBOUNCE UTILITY
+   ============================================================= */
+var _saveTimer = null;
+function debouncedSave() {
+  if (_saveTimer) clearTimeout(_saveTimer);
+  _saveTimer = setTimeout(function() { saveToLocalStorage(); }, 500);
+}
+
+/* =============================================================
+   LOCAL STORAGE KEY
+   ============================================================= */
+function lsKey() { return "canopy_data_" + state.prototype; }
+
+function saveToLocalStorage() {
+  try {
+    syncMetaFromDOM();
+    localStorage.setItem(lsKey(), JSON.stringify(state));
+    showSaveStatus(true);
+  } catch(e) { console.warn("localStorage save failed", e); }
+}
+
+function loadFromLocalStorage() {
+  try {
+    var raw = localStorage.getItem(lsKey());
+    if (raw) {
+      var loaded = JSON.parse(raw);
+      // Merge loaded into state
+      Object.keys(loaded).forEach(function(k) { state[k] = loaded[k]; });
+      // Backwards compatibility: if measure dimensions missing, set = outlet
+      migrateLegacyStateFields();
+      return true;
+    }
+  } catch(e) { console.warn("localStorage load failed", e); }
+  return false;
+}
+
+/* Migrate legacy state: if measureW/measureH missing, set equal to outletW/outletH */
+function migrateLegacyStateFields() {
+  if (state.measureW === undefined || state.measureW === null) {
+    state.measureW = state.outletW;
+  }
+  if (state.measureH === undefined || state.measureH === null) {
+    state.measureH = state.outletH;
+  }
+  // Reset legacy "O" location selection
+  if (state.activePartLoc === "O") state.activePartLoc = "C";
+  // Reset legacy noise scenario keys (Low/High no longer exist)
+  if (state.activeNoiseScenario === "Low" || state.activeNoiseScenario === "High") {
+    state.activeNoiseScenario = "Max";
+  }
+  // Handle legacy "w"/"h" field names if present
+  if (state.w !== undefined && state.outletW === undefined) {
+    state.outletW = state.w;
+    delete state.w;
+  }
+  if (state.h !== undefined && state.outletH === undefined) {
+    state.outletH = state.h;
+    delete state.h;
+  }
+}
+
+function showSaveStatus(saved) {
+  var dot = document.getElementById("saveDot");
+  var txt = document.getElementById("saveStatusText");
+  if (saved) {
+    dot.className = "dot";
+    var now = new Date();
+    txt.textContent = "已保存 " + now.toLocaleTimeString();
+  } else {
+    dot.className = "dot unsaved";
+    txt.textContent = "未保存";
+  }
+}
+
+/* =============================================================
+   SYNC METADATA FROM DOM
+   ============================================================= */
+function syncMetaFromDOM() {
+  state.prototype = elProto.value;
+  state.outletW = parseFloat(elOutletW.value) || state.outletW;
+  state.outletH = parseFloat(elOutletH.value) || state.outletH;
+  state.measureW = parseFloat(elMeasureW.value) || state.measureW;
+  state.measureH = parseFloat(elMeasureH.value) || state.measureH;
+  state.cols = parseInt(elCols.value) || state.cols;
+  state.rows = parseInt(elRows.value) || state.rows;
+  state.date = elDate.value || todayStr();
+  state.operator = elOperator.value;
+  state.fanSpeed = elFanSpeed.value;
+}
+
+function syncMetaToDOM() {
+  elProto.value = state.prototype;
+  elOutletW.value = state.outletW;
+  elOutletH.value = state.outletH;
+  elMeasureW.value = state.measureW;
+  elMeasureH.value = state.measureH;
+  elCols.value = state.cols;
+  elRows.value = state.rows;
+  elDate.value = state.date;
+  elOperator.value = state.operator || "";
+  elFanSpeed.value = state.fanSpeed || "";
+}
+
+/* =============================================================
+   INITIALIZE VELOCITY DATA STRUCTURE
+   ============================================================= */
+function initVelocityData(forceReset) {
+  VEL_DISTANCES.forEach(function(d) {
+    var key = String(d);
+    if (forceReset || !state.velocity[key]) {
+      state.velocity[key] = { points: buildPointGrid() };
+    } else {
+      // Grid may have changed - rebuild if size differs
+      var expected = state.cols * state.rows;
+      if (state.velocity[key].points.length !== expected) {
+        state.velocity[key] = { points: buildPointGrid() };
+      }
+    }
+  });
+  // Ensure inOutlet flags are computed on all points (for legacy data)
+  recomputeInOutletFlags();
+}
+
+function buildPointGrid() {
+  var pts = [];
+  var cols = state.cols;
+  var rows = state.rows;
+  var mW = state.measureW;
+  var mH = state.measureH;
+  var oW = state.outletW;
+  var oH = state.outletH;
+  // Outlet is centered within measurement area
+  var outletLeft = (mW - oW) / 2;
+  var outletRight = (mW + oW) / 2;
+  var outletTop = (mH - oH) / 2;
+  var outletBottom = (mH + oH) / 2;
+  // Small tolerance for boundary points
+  var eps = 1e-6;
+  for (var r = 0; r < rows; r++) {
+    var y = rows > 1 ? (mH * r / (rows - 1)) : 0;
+    for (var c = 0; c < cols; c++) {
+      var x = cols > 1 ? (mW * c / (cols - 1)) : 0;
+      var inOutlet = (x >= outletLeft - eps && x <= outletRight + eps &&
+                      y >= outletTop - eps && y <= outletBottom + eps);
+      pts.push({
+        x: round2(x), y: round2(y),
+        run1: null, run2: null, run3: null,
+        note: "",
+        inOutlet: inOutlet
+      });
+    }
+  }
+  return pts;
+}
+
+/* Recompute inOutlet flags for existing points (used after config changes) */
+function recomputeInOutletFlags() {
+  var mW = state.measureW;
+  var mH = state.measureH;
+  var oW = state.outletW;
+  var oH = state.outletH;
+  var outletLeft = (mW - oW) / 2;
+  var outletRight = (mW + oW) / 2;
+  var outletTop = (mH - oH) / 2;
+  var outletBottom = (mH + oH) / 2;
+  var eps = 1e-6;
+  Object.keys(state.velocity).forEach(function(dk) {
+    var data = state.velocity[dk];
+    if (!data || !data.points) return;
+    data.points.forEach(function(p) {
+      p.inOutlet = (p.x >= outletLeft - eps && p.x <= outletRight + eps &&
+                    p.y >= outletTop - eps && p.y <= outletBottom + eps);
+    });
+  });
+}
+
+function round2(v) { return Math.round(v * 100) / 100; }
+function round3(v) { return Math.round(v * 1000) / 1000; }
+
+/* =============================================================
+   INITIALIZE PARTICLE DATA STRUCTURE
+   ============================================================= */
+function initParticleData() {
+  PART_DISTANCES.forEach(function(d) {
+    PART_LOCATIONS.forEach(function(loc) {
+      var key = d + "_" + loc;
+      if (!state.particles[key]) {
+        state.particles[key] = {};
+      }
+      PART_CONDITIONS.forEach(function(cond) {
+        if (!state.particles[key][cond]) {
+          state.particles[key][cond] = [null, null, null, null, null, null];
+        }
+      });
+      // Strip legacy "Baseline" if present
+      if (state.particles[key].Baseline) delete state.particles[key].Baseline;
+    });
+  });
+  // Strip legacy location "O" entries if present
+  Object.keys(state.particles).forEach(function(k) {
+    if (/_O$/.test(k)) delete state.particles[k];
+  });
+}
+
+/* =============================================================
+   INITIALIZE AMBIENT BASELINE (3 runs x 6 size bins)
+   ============================================================= */
+function initParticleAmbientData() {
+  if (!Array.isArray(state.particlesAmbient) || state.particlesAmbient.length !== 3) {
+    state.particlesAmbient = [
+      [null, null, null, null, null, null],
+      [null, null, null, null, null, null],
+      [null, null, null, null, null, null]
+    ];
+  } else {
+    // Ensure each row has 6 entries
+    for (var i = 0; i < 3; i++) {
+      if (!Array.isArray(state.particlesAmbient[i]) || state.particlesAmbient[i].length !== 6) {
+        state.particlesAmbient[i] = [null, null, null, null, null, null];
+      }
+    }
+  }
+}
+
+/* =============================================================
+   INITIALIZE NOISE DATA STRUCTURE
+   ============================================================= */
+function migrateNoiseRow(r) {
+  // {lmin, lmax, leq} -> {db}
+  if (r && typeof r === "object" && r.db === undefined) {
+    var v = r.leq;
+    if (v === null || v === undefined) v = r.lmax;
+    if (v === null || v === undefined) v = r.lmin;
+    return { db: (v === undefined ? null : v) };
+  }
+  if (r && typeof r === "object") return { db: (r.db === undefined ? null : r.db) };
+  return { db: null };
+}
+
+function initNoiseData() {
+  // Migrate legacy {Ambient: [...], Max: [...], Low: [...], High: [...]} format
+  if (state.noise && (state.noise.Ambient || state.noise.Max || state.noise.Low || state.noise.High)) {
+    var legacy = state.noise;
+    if (legacy.Ambient && (!state.noiseAmbient || state.noiseAmbient.length === 0)) {
+      state.noiseAmbient = legacy.Ambient.map(migrateNoiseRow);
+    }
+    state.noise = {};
+    if (legacy.Max && legacy.Max.some(function(r){return r && (r.lmin!==null||r.lmax!==null||r.leq!==null||r.db!==null);})) {
+      state.noise[String(state.activeNoiseDist || 30)] = legacy.Max.map(migrateNoiseRow);
+    }
+  }
+  if (!state.noise || Array.isArray(state.noise)) state.noise = {};
+  NOISE_DISTANCES.forEach(function(d) {
+    var key = String(d);
+    if (!state.noise[key]) {
+      state.noise[key] = [{ db: null }, { db: null }, { db: null }];
+    } else {
+      // Migrate any legacy entries
+      state.noise[key] = state.noise[key].map(migrateNoiseRow);
+    }
+  });
+}
+
+function initNoiseAmbientData() {
+  if (!Array.isArray(state.noiseAmbient) || state.noiseAmbient.length !== 3) {
+    state.noiseAmbient = [{ db: null }, { db: null }, { db: null }];
+  } else {
+    state.noiseAmbient = state.noiseAmbient.map(migrateNoiseRow);
+  }
+}
+
+/* =============================================================
+   MAIN TABS
+   ============================================================= */
+document.getElementById("mainTabs").addEventListener("click", function(e) {
+  if (!e.target.classList.contains("tab-btn")) return;
+  document.querySelectorAll("#mainTabs .tab-btn").forEach(function(b) { b.classList.remove("active"); });
+  e.target.classList.add("active");
+  var tab = e.target.getAttribute("data-tab");
+  document.querySelectorAll(".tab-panel").forEach(function(p) { p.classList.remove("active"); });
+  document.getElementById("panel-" + tab).classList.add("active");
+});
+
+/* =============================================================
+   VELOCITY DISTANCE TABS
+   ============================================================= */
+velDistTabs.addEventListener("click", function(e) {
+  if (!e.target.classList.contains("sub-tab-btn")) return;
+  velDistTabs.querySelectorAll(".sub-tab-btn").forEach(function(b) { b.classList.remove("active"); });
+  e.target.classList.add("active");
+  state.activeVelDist = parseInt(e.target.getAttribute("data-dist"));
+  renderVelocityTable();
+});
+
+/* =============================================================
+   RENDER VELOCITY TABLE
+   ============================================================= */
+function renderVelocityTable() {
+  var dist = String(state.activeVelDist);
+  var data = state.velocity[dist];
+  if (!data) return;
+  var pts = data.points;
+  var html = "";
+  for (var i = 0; i < pts.length; i++) {
+    var p = pts[i];
+    var meanStr = computePointMean(p);
+    var inOutlet = !!p.inOutlet;
+    var rowClass = inOutlet ? ' class="row-in-outlet"' : '';
+    var zoneClass = inOutlet ? 'zone-cell zone-cell-base in-outlet' : 'zone-cell zone-cell-base';
+    var zoneSymbol = inOutlet ? '内' : '外';
+    var zoneTitle = inOutlet ? '出口投影内' : '出口投影外';
+    html += '<tr' + rowClass + ' data-row-idx="' + i + '">';
+    html += '<td class="readonly">' + (i + 1) + '</td>';
+    html += '<td class="readonly">' + p.x.toFixed(1) + '</td>';
+    html += '<td class="readonly">' + p.y.toFixed(1) + '</td>';
+    html += '<td class="' + zoneClass + '" title="' + zoneTitle + '">' + zoneSymbol + '</td>';
+    html += '<td><input type="number" step="any" data-dist="' + dist + '" data-idx="' + i + '" data-run="run1" value="' + fmtVal(p.run1) + '"></td>';
+    html += '<td><input type="number" step="any" data-dist="' + dist + '" data-idx="' + i + '" data-run="run2" value="' + fmtVal(p.run2) + '"></td>';
+    html += '<td><input type="number" step="any" data-dist="' + dist + '" data-idx="' + i + '" data-run="run3" value="' + fmtVal(p.run3) + '"></td>';
+    html += '<td class="mean-cell">' + meanStr + '</td>';
+    html += '<td><input type="text" class="note-input" data-dist="' + dist + '" data-idx="' + i + '" data-run="note" value="' + escHtml(p.note || "") + '"></td>';
+    html += '</tr>';
+  }
+  velTableBody.innerHTML = html;
+  updateVelocityStats();
+  renderGridPreviewSVG();
+}
+
+function fmtVal(v) { return (v === null || v === undefined || v === "") ? "" : v; }
+function escHtml(s) { return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+function computePointMean(p) {
+  var vals = [];
+  [p.run1, p.run2, p.run3].forEach(function(v) {
+    if (v !== null && v !== undefined && v !== "") vals.push(parseFloat(v));
+  });
+  if (vals.length === 0) return "-";
+  var sum = 0; vals.forEach(function(v) { sum += v; });
+  return round3(sum / vals.length).toFixed(3);
+}
+
+/* velocity table input handler */
+velTableBody.addEventListener("input", function(e) {
+  var inp = e.target;
+  if (!inp.dataset.dist) return;
+  var dist = inp.dataset.dist;
+  var idx = parseInt(inp.dataset.idx);
+  var run = inp.dataset.run;
+  var pt = state.velocity[dist].points[idx];
+
+  if (run === "note") {
+    pt.note = inp.value;
+    debouncedSave();
+    return;
+  }
+  // Number validation
+  var raw = inp.value.trim();
+  if (raw === "") {
+    pt[run] = null;
+    inp.classList.remove("invalid");
+  } else {
+    var num = parseFloat(raw);
+    if (isNaN(num)) {
+      inp.classList.add("invalid");
+      setTimeout(function() { inp.classList.remove("invalid"); }, 800);
+      pt[run] = null;
+      inp.value = "";
+    } else {
+      pt[run] = num;
+      inp.classList.remove("invalid");
+    }
+  }
+  // Update mean cell
+  var tr = inp.closest("tr");
+  tr.querySelector(".mean-cell").textContent = computePointMean(pt);
+  updateVelocityStats();
+  debouncedSave();
+});
+
+/* =============================================================
+   VELOCITY STATS
+   ============================================================= */
+function updateVelocityStats() {
+  var dist = String(state.activeVelDist);
+  var data = state.velocity[dist];
+  if (!data) return;
+  var pts = data.points;
+  var meansAll = [];
+  var meansOutlet = [];
+  var filledAll = 0;
+  var filledOutlet = 0;
+  var totalAll = pts.length;
+  var totalOutlet = 0;
+  pts.forEach(function(p) {
+    var isOut = !!p.inOutlet;
+    if (isOut) totalOutlet++;
+    var vals = [];
+    [p.run1, p.run2, p.run3].forEach(function(v) {
+      if (v !== null && v !== undefined && v !== "") vals.push(parseFloat(v));
+    });
+    if (vals.length > 0) {
+      filledAll++;
+      var s = 0; vals.forEach(function(x) { s += x; });
+      var mn = s / vals.length;
+      meansAll.push(mn);
+      if (isOut) {
+        filledOutlet++;
+        meansOutlet.push(mn);
+      }
+    }
+  });
+  // Render All-points stats
+  writeStatGroup("All", meansAll);
+  document.getElementById("statFilledAll").textContent = filledAll + "/" + totalAll;
+  var pct = totalAll > 0 ? Math.round(filledAll / totalAll * 100) : 0;
+  document.getElementById("velProgress").style.width = pct + "%";
+  document.getElementById("velProgressText").textContent = pct + "%";
+  // Render Outlet-only stats
+  writeStatGroup("Out", meansOutlet);
+  document.getElementById("statFilledOut").textContent = filledOutlet + "/" + totalOutlet;
+}
+
+function writeStatGroup(suffix, means) {
+  var elMean = document.getElementById("statMean" + suffix);
+  var elStd = document.getElementById("statStd" + suffix);
+  var elCV = document.getElementById("statCV" + suffix);
+  var elMax = document.getElementById("statMax" + suffix);
+  var elMin = document.getElementById("statMin" + suffix);
+  if (!elMean) return;
+  if (means.length === 0) {
+    elMean.textContent = "-";
+    elStd.textContent = "-";
+    elCV.textContent = "-";
+    elMax.textContent = "-";
+    elMin.textContent = "-";
+  } else {
+    var sum = 0; means.forEach(function(v) { sum += v; });
+    var avg = sum / means.length;
+    var sqSum = 0; means.forEach(function(v) { sqSum += (v - avg) * (v - avg); });
+    var stddev = Math.sqrt(sqSum / means.length);
+    var cv = avg !== 0 ? (stddev / avg * 100) : 0;
+    var mx = Math.max.apply(null, means);
+    var mn = Math.min.apply(null, means);
+    elMean.textContent = round3(avg).toFixed(3);
+    elStd.textContent = round3(stddev).toFixed(3);
+    elCV.textContent = round2(cv).toFixed(1);
+    elMax.textContent = round3(mx).toFixed(3);
+    elMin.textContent = round3(mn).toFixed(3);
+  }
+}
+
+/* =============================================================
+   PARTICLE DISTANCE / LOCATION TABS
+   ============================================================= */
+partDistTabs.addEventListener("click", function(e) {
+  if (!e.target.classList.contains("sub-tab-btn")) return;
+  partDistTabs.querySelectorAll(".sub-tab-btn").forEach(function(b) { b.classList.remove("active"); });
+  e.target.classList.add("active");
+  state.activePartDist = parseInt(e.target.getAttribute("data-dist"));
+  renderParticleTable();
+});
+partLocTabs.addEventListener("click", function(e) {
+  if (!e.target.classList.contains("sub-tab-btn")) return;
+  partLocTabs.querySelectorAll(".sub-tab-btn").forEach(function(b) { b.classList.remove("active"); });
+  e.target.classList.add("active");
+  state.activePartLoc = e.target.getAttribute("data-loc");
+  _highlightedPartLoc = state.activePartLoc;
+  renderParticleTable();
+});
+
+/* =============================================================
+   RENDER PARTICLE TABLE
+   ============================================================= */
+function renderParticleTable() {
+  var key = state.activePartDist + "_" + state.activePartLoc;
+  var data = state.particles[key];
+  if (!data) return;
+  var html = "";
+  for (var ci = 0; ci < PART_CONDITIONS.length; ci++) {
+    var cond = PART_CONDITIONS[ci];
+    var label = PART_COND_LABELS[ci];
+    var vals = data[cond];
+    html += '<tr>';
+    html += '<td class="readonly" style="font-weight:600;">' + label + '</td>';
+    for (var si = 0; si < 6; si++) {
+      html += '<td><input type="number" step="any" min="0" data-key="' + key + '" data-cond="' + cond + '" data-si="' + si + '" value="' + fmtVal(vals[si]) + '"></td>';
+    }
+    html += '</tr>';
+  }
+  partTableBody.innerHTML = html;
+  updateParticleSummary();
+  renderParticleLocSVG();
+}
+
+/* particle table input */
+partTableBody.addEventListener("input", function(e) {
+  var inp = e.target;
+  if (!inp.dataset.key) return;
+  var key = inp.dataset.key;
+  var cond = inp.dataset.cond;
+  var si = parseInt(inp.dataset.si);
+  var raw = inp.value.trim();
+  if (raw === "") {
+    state.particles[key][cond][si] = null;
+    inp.classList.remove("invalid");
+  } else {
+    var num = parseFloat(raw);
+    if (isNaN(num)) {
+      inp.classList.add("invalid");
+      setTimeout(function() { inp.classList.remove("invalid"); }, 800);
+      state.particles[key][cond][si] = null;
+      inp.value = "";
+    } else {
+      state.particles[key][cond][si] = num;
+      inp.classList.remove("invalid");
+    }
+  }
+  updateParticleSummary();
+  debouncedSave();
+});
+
+/* =============================================================
+   AMBIENT BASELINE TABLE RENDER
+   ============================================================= */
+function renderParticleAmbientTable() {
+  if (!partAmbientTableBody) return;
+  initParticleAmbientData();
+  var html = "";
+  for (var ri = 0; ri < 3; ri++) {
+    var vals = state.particlesAmbient[ri];
+    html += '<tr>';
+    html += '<td class="readonly" style="font-weight:600;">基线 ' + (ri + 1) + '</td>';
+    for (var si = 0; si < 6; si++) {
+      html += '<td><input type="number" step="any" min="0" data-amb-ri="' + ri + '" data-amb-si="' + si + '" value="' + fmtVal(vals[si]) + '"></td>';
+    }
+    html += '</tr>';
+  }
+  partAmbientTableBody.innerHTML = html;
+  updateAmbientMeanLine();
+}
+
+function updateAmbientMeanLine() {
+  if (!partAmbientMeanLine) return;
+  var means = ambientMeans();
+  var anyFilled = means.some(function(m) { return m !== null; });
+  if (!anyFilled) {
+    partAmbientMeanLine.innerHTML = "基线均值: 待填入";
+    return;
+  }
+  var parts = means.map(function(m, si) {
+    return PART_SIZE_LABELS[si] + ": " + (m === null ? "-" : Math.round(m).toLocaleString());
+  });
+  partAmbientMeanLine.innerHTML = "基线均值 (3次平均): " + parts.join(" | ");
+}
+
+function ambientMeans() {
+  // Returns array of 6 means (or null if no data for that bin)
+  var means = [];
+  for (var si = 0; si < 6; si++) {
+    var vals = [];
+    for (var ri = 0; ri < 3; ri++) {
+      var v = state.particlesAmbient[ri] && state.particlesAmbient[ri][si];
+      if (v !== null && v !== undefined) vals.push(v);
+    }
+    if (vals.length === 0) {
+      means.push(null);
+    } else {
+      var s = 0; vals.forEach(function(v) { s += v; });
+      means.push(s / vals.length);
+    }
+  }
+  return means;
+}
+
+/* ambient table input */
+if (partAmbientTableBody) {
+  partAmbientTableBody.addEventListener("input", function(e) {
+    var inp = e.target;
+    if (inp.dataset.ambRi === undefined) return;
+    var ri = parseInt(inp.dataset.ambRi);
+    var si = parseInt(inp.dataset.ambSi);
+    var raw = inp.value.trim();
+    if (raw === "") {
+      state.particlesAmbient[ri][si] = null;
+      inp.classList.remove("invalid");
+    } else {
+      var num = parseFloat(raw);
+      if (isNaN(num)) {
+        inp.classList.add("invalid");
+        setTimeout(function() { inp.classList.remove("invalid"); }, 800);
+        state.particlesAmbient[ri][si] = null;
+        inp.value = "";
+      } else {
+        state.particlesAmbient[ri][si] = num;
+        inp.classList.remove("invalid");
+      }
+    }
+    updateAmbientMeanLine();
+    updateParticleSummary();   // reduction rate depends on ambient
+    debouncedSave();
+  });
+}
+
+/* =============================================================
+   PARTICLE SUMMARY (reduction rate vs global ambient)
+   ============================================================= */
+function updateParticleSummary() {
+  var key = state.activePartDist + "_" + state.activePartLoc;
+  var data = state.particles[key];
+  if (!data) return;
+  var ambient = ambientMeans();
+  var html = "";
+  for (var si = 0; si < 6; si++) {
+    var bv = ambient[si];
+    var sampleVals = [];
+    ["Sample1","Sample2","Sample3"].forEach(function(sc) {
+      var v = data[sc] && data[sc][si];
+      if (v !== null && v !== undefined) sampleVals.push(v);
+    });
+    var rateStr = "-";
+    var negClass = "";
+    if (bv !== null && bv !== undefined && bv !== 0 && sampleVals.length > 0) {
+      var sampleMean = 0;
+      sampleVals.forEach(function(v) { sampleMean += v; });
+      sampleMean /= sampleVals.length;
+      var rate = ((bv - sampleMean) / bv * 100);
+      rateStr = rate.toFixed(1) + "%";
+      if (rate < 0) negClass = " neg";
+    }
+    html += '<div class="summary-cell' + negClass + '">';
+    html += '<div class="sz">' + PART_SIZE_LABELS[si] + '</div>';
+    html += '<div class="val">' + rateStr + '</div>';
+    html += '</div>';
+  }
+  partSummary.innerHTML = html;
+}
+
+/* =============================================================
+   AMBIENT NOISE TABLE RENDER
+   ============================================================= */
+function renderNoiseAmbientTable() {
+  if (!noiseAmbientTableBody) return;
+  initNoiseAmbientData();
+  var html = "";
+  for (var ri = 0; ri < 3; ri++) {
+    var r = state.noiseAmbient[ri];
+    html += '<tr>';
+    html += '<td class="readonly" style="font-weight:600;">基线 ' + (ri + 1) + '</td>';
+    html += '<td><input type="number" step="any" data-namb-ri="' + ri + '" value="' + fmtVal(r.db) + '"></td>';
+    html += '</tr>';
+  }
+  noiseAmbientTableBody.innerHTML = html;
+  updateNoiseAmbientMeanLine();
+}
+
+function noiseAmbientMean() {
+  var vals = [];
+  state.noiseAmbient.forEach(function(r) {
+    if (r && r.db !== null && r.db !== undefined) vals.push(r.db);
+  });
+  if (vals.length === 0) return null;
+  var s = 0; vals.forEach(function(v){ s += v; });
+  return s / vals.length;
+}
+
+function updateNoiseAmbientMeanLine() {
+  if (!noiseAmbientMeanLine) return;
+  var m = noiseAmbientMean();
+  if (m === null) {
+    noiseAmbientMeanLine.innerHTML = "基线均值: 待填入";
+    return;
+  }
+  noiseAmbientMeanLine.innerHTML = "基线均值: " + m.toFixed(1) + " dB(A)";
+}
+
+if (noiseAmbientTableBody) {
+  noiseAmbientTableBody.addEventListener("input", function(e) {
+    var inp = e.target;
+    if (inp.dataset.nambRi === undefined) return;
+    var ri = parseInt(inp.dataset.nambRi);
+    var raw = inp.value.trim();
+    if (raw === "") {
+      state.noiseAmbient[ri].db = null;
+      inp.classList.remove("invalid");
+    } else {
+      var num = parseFloat(raw);
+      if (isNaN(num)) {
+        inp.classList.add("invalid");
+        setTimeout(function(){ inp.classList.remove("invalid"); }, 800);
+        state.noiseAmbient[ri].db = null;
+        inp.value = "";
+      } else {
+        state.noiseAmbient[ri].db = num;
+        inp.classList.remove("invalid");
+      }
+    }
+    updateNoiseAmbientMeanLine();
+    updateNoiseStats();
+    debouncedSave();
+  });
+}
+
+/* =============================================================
+   RENDER PER-DISTANCE NOISE TABLE
+   ============================================================= */
+function renderNoiseTable() {
+  var key = String(state.activeNoiseDist);
+  var runs = state.noise[key];
+  if (!runs) runs = state.noise[key] = [{ db: null }, { db: null }, { db: null }];
+  var html = "";
+  for (var ri = 0; ri < 3; ri++) {
+    html += '<tr>';
+    html += '<td class="readonly" style="font-weight:600;">' + (ri + 1) + '</td>';
+    html += '<td><input type="number" step="any" data-ri="' + ri + '" value="' + fmtVal(runs[ri].db) + '"></td>';
+    html += '</tr>';
+  }
+  noiseTableBody.innerHTML = html;
+  updateNoiseStats();
+}
+
+noiseTableBody.addEventListener("input", function(e) {
+  var inp = e.target;
+  if (inp.dataset.ri === undefined) return;
+  var key = String(state.activeNoiseDist);
+  if (!state.noise[key]) state.noise[key] = [{ db: null }, { db: null }, { db: null }];
+  var ri = parseInt(inp.dataset.ri);
+  var raw = inp.value.trim();
+  if (raw === "") {
+    state.noise[key][ri].db = null;
+    inp.classList.remove("invalid");
+  } else {
+    var num = parseFloat(raw);
+    if (isNaN(num)) {
+      inp.classList.add("invalid");
+      setTimeout(function(){ inp.classList.remove("invalid"); }, 800);
+      state.noise[key][ri].db = null;
+      inp.value = "";
+    } else {
+      state.noise[key][ri].db = num;
+      inp.classList.remove("invalid");
+    }
+  }
+  updateNoiseStats();
+  debouncedSave();
+});
+
+/* =============================================================
+   NOISE STATS  (per-distance mean + delta vs ambient baseline)
+   ============================================================= */
+function updateNoiseStats() {
+  var key = String(state.activeNoiseDist);
+  var runs = state.noise[key] || [];
+  var amb = noiseAmbientMean();
+  var vals = [];
+  runs.forEach(function(r){ if (r && r.db !== null && r.db !== undefined) vals.push(r.db); });
+  var meanStr = "-";
+  var deltaStr = "";
+  var nStr = "(0/3 已填)";
+  if (vals.length > 0) {
+    var s = 0; vals.forEach(function(v){ s += v; });
+    var mean = s / vals.length;
+    meanStr = mean.toFixed(1);
+    nStr = "(" + vals.length + "/3 已填)";
+    if (amb !== null) {
+      var delta = mean - amb;
+      deltaStr = ' <span style="color:#64748b;font-weight:400;">(Δ vs 环境 ' + (delta >= 0 ? "+" : "") + delta.toFixed(1) + ')</span>';
+    }
+  }
+  var html = '';
+  html += '<div class="stat-item"><div class="stat-label">设备运行 ' + state.activeNoiseDist + ' cm 均值</div>';
+  html += '<div class="stat-value">' + meanStr + deltaStr + '</div></div>';
+  html += '<div class="stat-item"><div class="stat-label">填写状态</div>';
+  html += '<div class="stat-value" style="font-size:14px;">' + nStr + '</div></div>';
+  html += '<div class="stat-item"><div class="stat-label">环境基线</div>';
+  html += '<div class="stat-value">' + (amb === null ? "-" : amb.toFixed(1)) + '</div></div>';
+  noiseStats.innerHTML = html;
+}
+
+/* Distance tab switching */
+if (noiseDistTabs) {
+  noiseDistTabs.addEventListener("click", function(e) {
+    if (!e.target.classList.contains("sub-tab-btn")) return;
+    noiseDistTabs.querySelectorAll(".sub-tab-btn").forEach(function(b){ b.classList.remove("active"); });
+    e.target.classList.add("active");
+    state.activeNoiseDist = parseInt(e.target.getAttribute("data-dist"));
+    renderNoiseTable();
+    debouncedSave();
+  });
+}
+
+/* =============================================================
+   PROTOTYPE CHANGE
+   ============================================================= */
+elProto.addEventListener("change", function() {
+  syncMetaFromDOM();
+  var def = PROTO_DEFAULTS[state.prototype];
+  state.outletW = def.outletW;
+  state.outletH = def.outletH;
+  state.measureW = def.measureW;
+  state.measureH = def.measureH;
+  state.cols = def.cols;
+  state.rows = def.rows;
+  // Try loading saved data for this prototype
+  if (!loadFromLocalStorage()) {
+    // No saved data, re-init
+    state.velocity = {};
+    state.particles = {};
+    state.particlesAmbient = [];
+    state.noise = {};
+    state.noiseAmbient = [];
+    initVelocityData(true);
+    initParticleData();
+    initParticleAmbientData();
+    initNoiseData();
+    initNoiseAmbientData();
+  } else {
+    // Loaded data - ensure inOutlet flags are current
+    recomputeInOutletFlags();
+    initParticleData();           // strip legacy O / Baseline
+    initParticleAmbientData();    // ensure ambient array exists
+    initNoiseData();              // migrate legacy Ambient/Max/Low/High to per-distance
+    initNoiseAmbientData();       // ensure noiseAmbient exists
+  }
+  syncMetaToDOM();
+  renderAll();
+  debouncedSave();
+});
+
+/* =============================================================
+   APPLY GRID BUTTON
+   ============================================================= */
+elApplyGrid.addEventListener("click", function() {
+  syncMetaFromDOM();
+  // Basic validation: measure must be >= outlet
+  if (state.measureW < state.outletW || state.measureH < state.outletH) {
+    if (!confirm("⚠️ 测量区域小于物理出口尺寸。建议测量区域 >= 出口以完整覆盖射流。是否继续？")) return;
+  }
+  // Check if velocity data has entries
+  var hasData = false;
+  Object.keys(state.velocity).forEach(function(dk) {
+    state.velocity[dk].points.forEach(function(p) {
+      if (p.run1 !== null || p.run2 !== null || p.run3 !== null) hasData = true;
+    });
+  });
+  if (hasData) {
+    if (!confirm("已有风速数据，重新生成网格将清空所有风速数据。确定继续？")) return;
+  }
+  initVelocityData(true);
+  renderVelocityTable();
+  debouncedSave();
+});
+
+/* =============================================================
+   CONFIG METADATA AUTO-SAVE
+   ============================================================= */
+[elDate, elOperator, elFanSpeed].forEach(function(el) {
+  el.addEventListener("input", function() {
+    syncMetaFromDOM();
+    debouncedSave();
+  });
+});
+
+/* =============================================================
+   RENDER ALL
+   ============================================================= */
+function renderAll() {
+  renderVelocityTable();
+  renderParticleAmbientTable();
+  renderParticleTable();
+  renderNoiseAmbientTable();
+  renderNoiseTable();
+  // Sync active sub-tabs visually
+  velDistTabs.querySelectorAll(".sub-tab-btn").forEach(function(b) {
+    b.classList.toggle("active", parseInt(b.getAttribute("data-dist")) === state.activeVelDist);
+  });
+  partDistTabs.querySelectorAll(".sub-tab-btn").forEach(function(b) {
+    b.classList.toggle("active", parseInt(b.getAttribute("data-dist")) === state.activePartDist);
+  });
+  partLocTabs.querySelectorAll(".sub-tab-btn").forEach(function(b) {
+    b.classList.toggle("active", b.getAttribute("data-loc") === state.activePartLoc);
+  });
+  if (noiseDistTabs) {
+    noiseDistTabs.querySelectorAll(".sub-tab-btn").forEach(function(b) {
+      b.classList.toggle("active", parseInt(b.getAttribute("data-dist")) === state.activeNoiseDist);
+    });
+  }
+}
+
+/* =============================================================
+   JSON SAVE / LOAD
+   ============================================================= */
+document.getElementById("btnSaveJSON").addEventListener("click", function() {
+  syncMetaFromDOM();
+  var json = JSON.stringify(state, null, 2);
+  var blob = new Blob([json], { type: "application/json" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = state.prototype + "_" + state.date + "_data.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+
+document.getElementById("btnLoadJSON").addEventListener("click", function() {
+  document.getElementById("fileInputJSON").click();
+});
+
+document.getElementById("fileInputJSON").addEventListener("change", function(e) {
+  var file = e.target.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(ev) {
+    try {
+      var loaded = JSON.parse(ev.target.result);
+      Object.keys(loaded).forEach(function(k) { state[k] = loaded[k]; });
+      // Backwards compatibility for older files without measureW/measureH
+      migrateLegacyStateFields();
+      syncMetaToDOM();
+      initVelocityData(false);
+      recomputeInOutletFlags();
+      initParticleData();
+      initParticleAmbientData();
+      initNoiseData();
+      initNoiseAmbientData();
+      renderAll();
+      saveToLocalStorage();
+      alert("数据加载成功！");
+    } catch(err) {
+      alert("文件解析失败: " + err.message);
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = "";
+});
+
+/* =============================================================
+   CSV EXPORT UTILITIES
+   ============================================================= */
+function csvVal(v) {
+  if (v === null || v === undefined || v === "") return "NM";
+  return String(v);
+}
+
+function csvNumVal(v) {
+  if (v === null || v === undefined || v === "") return "NM";
+  return String(v);
+}
+
+function downloadCSV(filename, csvContent) {
+  var bom = "\uFEFF";
+  var blob = new Blob([bom + csvContent], { type: "text/csv;charset=utf-8;" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+/* =============================================================
+   EXPORT VELOCITY CSV
+   ============================================================= */
+function exportVelocityCSV() {
+  syncMetaFromDOM();
+  var lines = ["Prototype,Outlet_W_mm,Outlet_H_mm,Measure_W_mm,Measure_H_mm,Distance_cm,Point,X_mm,Y_mm,In_Outlet,Run1,Run2,Run3,Mean,StdDev,Notes"];
+  VEL_DISTANCES.forEach(function(d) {
+    var dk = String(d);
+    var data = state.velocity[dk];
+    if (!data) return;
+    data.points.forEach(function(p, i) {
+      var vals = [];
+      [p.run1, p.run2, p.run3].forEach(function(v) {
+        if (v !== null && v !== undefined && v !== "") vals.push(parseFloat(v));
+      });
+      var meanStr = "NM";
+      var stdStr = "NM";
+      if (vals.length > 0) {
+        var sum = 0; vals.forEach(function(v) { sum += v; });
+        var avg = sum / vals.length;
+        meanStr = round3(avg).toFixed(3);
+        if (vals.length > 1) {
+          var sqSum = 0; vals.forEach(function(v) { sqSum += (v - avg) * (v - avg); });
+          stdStr = round3(Math.sqrt(sqSum / (vals.length - 1))).toFixed(3);
+        } else {
+          stdStr = "0.000";
+        }
+      }
+      var noteClean = (p.note || "").replace(/,/g, ";").replace(/\n/g, " ");
+      var inOutletStr = p.inOutlet ? "True" : "False";
+      lines.push([
+        state.prototype,
+        state.outletW, state.outletH,
+        state.measureW, state.measureH,
+        d, i + 1,
+        p.x.toFixed(1), p.y.toFixed(1),
+        inOutletStr,
+        csvNumVal(p.run1), csvNumVal(p.run2), csvNumVal(p.run3),
+        meanStr, stdStr, noteClean
+      ].join(","));
+    });
+  });
+  downloadCSV(state.prototype + "_" + state.date + "_velocity.csv", lines.join("\n"));
+}
+
+/* =============================================================
+   EXPORT PARTICLES CSV
+   - Ambient baseline rows have empty Distance_cm/Location, Condition=Ambient_Run<n>
+   - Sample rows: Distance_cm + Location + Condition=Sample<n>
+   ============================================================= */
+function exportParticlesCSV() {
+  syncMetaFromDOM();
+  var lines = ["Prototype,Outlet_W_mm,Outlet_H_mm,Measure_W_mm,Measure_H_mm,Distance_cm,Location,Condition,ge_0.3um,ge_0.5um,ge_1.0um,ge_2.0um,ge_5.0um,ge_10um"];
+  // Ambient rows first
+  for (var ri = 0; ri < 3; ri++) {
+    var amb = (state.particlesAmbient && state.particlesAmbient[ri]) || [null,null,null,null,null,null];
+    var ambRow = [
+      state.prototype,
+      state.outletW, state.outletH,
+      state.measureW, state.measureH,
+      "", "", "Ambient_Run" + (ri + 1)
+    ];
+    for (var si = 0; si < 6; si++) ambRow.push(csvNumVal(amb[si]));
+    lines.push(ambRow.join(","));
+  }
+  // Sample rows
+  PART_DISTANCES.forEach(function(d) {
+    PART_LOCATIONS.forEach(function(loc) {
+      var key = d + "_" + loc;
+      var data = state.particles[key];
+      if (!data) return;
+      PART_CONDITIONS.forEach(function(cond) {
+        var vals = data[cond];
+        if (!vals) return;
+        var row = [
+          state.prototype,
+          state.outletW, state.outletH,
+          state.measureW, state.measureH,
+          d, loc, cond
+        ];
+        for (var si = 0; si < 6; si++) row.push(csvNumVal(vals[si]));
+        lines.push(row.join(","));
+      });
+    });
+  });
+  downloadCSV(state.prototype + "_" + state.date + "_particles.csv", lines.join("\n"));
+}
+
+/* =============================================================
+   EXPORT NOISE CSV
+   ============================================================= */
+function exportNoiseCSV() {
+  syncMetaFromDOM();
+  var lines = ["Prototype,Outlet_W_mm,Outlet_H_mm,Measure_W_mm,Measure_H_mm,Distance_cm,Run,dB_A"];
+  // Ambient baseline rows first (Distance_cm = "ambient")
+  for (var ri = 0; ri < 3; ri++) {
+    var amb = (state.noiseAmbient && state.noiseAmbient[ri]) || { db: null };
+    lines.push([
+      state.prototype,
+      state.outletW, state.outletH,
+      state.measureW, state.measureH,
+      "ambient", ri + 1,
+      csvNumVal(amb.db)
+    ].join(","));
+  }
+  // Per-distance device-on rows
+  NOISE_DISTANCES.forEach(function(d) {
+    var runs = state.noise[String(d)];
+    if (!runs) return;
+    runs.forEach(function(r, ri) {
+      lines.push([
+        state.prototype,
+        state.outletW, state.outletH,
+        state.measureW, state.measureH,
+        d, ri + 1,
+        csvNumVal(r.db)
+      ].join(","));
+    });
+  });
+  downloadCSV(state.prototype + "_" + state.date + "_noise.csv", lines.join("\n"));
+}
+
+/* =============================================================
+   EXPORT BUTTON BINDINGS
+   ============================================================= */
+document.getElementById("btnExportVel").addEventListener("click", exportVelocityCSV);
+document.getElementById("btnExportPart").addEventListener("click", exportParticlesCSV);
+document.getElementById("btnExportNoise").addEventListener("click", exportNoiseCSV);
+document.getElementById("btnExportAll").addEventListener("click", function() {
+  exportVelocityCSV();
+  setTimeout(function() { exportParticlesCSV(); }, 300);
+  setTimeout(function() { exportNoiseCSV(); }, 600);
+});
+
+/* =============================================================
+   CLEAR DATA
+   ============================================================= */
+document.getElementById("btnClear").addEventListener("click", function() {
+  if (!confirm("确定要清空当前原型 (" + state.prototype + ") 的所有数据？此操作不可撤销。")) return;
+  state.velocity = {};
+  state.particles = {};
+  state.particlesAmbient = [];
+  state.noise = {};
+  state.noiseAmbient = [];
+  state.operator = "";
+  state.fanSpeed = "";
+  initVelocityData(true);
+  initParticleData();
+  initParticleAmbientData();
+  initNoiseData();
+  initNoiseAmbientData();
+  syncMetaToDOM();
+  renderAll();
+  saveToLocalStorage();
+});
+
+/* =============================================================
+   SVG GRID PREVIEW (Velocity Tab)
+   - Draws measurement area + outlet rectangle + grid points
+   - Uses manual y-flip (physics convention: Y=0 at bottom)
+   ============================================================= */
+var _highlightedGridIdx = -1;   // index of currently highlighted grid point
+var _highlightedPartLoc = null; // currently highlighted particle location
+
+function renderGridPreviewSVG() {
+  var svg = document.getElementById("gridPreviewSVG");
+  if (!svg) return;
+  // SVG canvas dimensions
+  var svgW = 420, svgH = 380;
+  // Padding around plot area (larger left/bottom for axis labels)
+  var padLeft = 55, padRight = 25, padTop = 30, padBottom = 50;
+  var plotW = svgW - padLeft - padRight;
+  var plotH = svgH - padTop - padBottom;
+
+  var mW = state.measureW;
+  var mH = state.measureH;
+  var oW = state.outletW;
+  var oH = state.outletH;
+
+  // Outlet is centered within measurement area (in mm coordinates)
+  var outletLeftMM   = (mW - oW) / 2;
+  var outletRightMM  = (mW + oW) / 2;
+  var outletBottomMM = (mH - oH) / 2;
+  var outletTopMM    = (mH + oH) / 2;
+
+  // Coordinate conversion: (x_mm, y_mm) -> (x_svg, y_svg)
+  // x_svg: padLeft + x_mm / mW * plotW
+  // y_svg: padTop + plotH - y_mm / mH * plotH   (flip Y: 0 at bottom)
+  function toSvgX(xmm) { return padLeft + xmm / mW * plotW; }
+  function toSvgY(ymm) { return padTop + plotH - ymm / mH * plotH; }
+
+  var parts = [];
+
+  // ---- Arrow marker definitions ----
+  parts.push(
+    '<defs>' +
+    '<marker id="arrowBlack" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">' +
+    '<path d="M0,0 L0,6 L9,3 z" fill="#334155"/></marker>' +
+    '<marker id="arrowRed" markerWidth="8" markerHeight="8" refX="7" refY="2.5" orient="auto">' +
+    '<path d="M0,0 L0,5 L7,2.5 z" fill="#dc2626"/></marker>' +
+    '</defs>'
+  );
+
+  // ---- Measurement area (outer rectangle) ----
+  var mx0 = toSvgX(0), my0 = toSvgY(mH), mx1 = toSvgX(mW), my1 = toSvgY(0);
+  parts.push(
+    '<rect x="' + mx0 + '" y="' + my0 + '" width="' + (mx1 - mx0) + '" height="' + (my1 - my0) + '" ' +
+    'fill="#e0f2fe" stroke="#1e3a8a" stroke-width="1.5" rx="2"/>'
+  );
+
+  // ---- Outlet rectangle (inner, dashed red border) ----
+  var ox0 = toSvgX(outletLeftMM),   oy0 = toSvgY(outletTopMM);
+  var ox1 = toSvgX(outletRightMM),  oy1 = toSvgY(outletBottomMM);
+  parts.push(
+    '<rect x="' + ox0 + '" y="' + oy0 + '" width="' + (ox1 - ox0) + '" height="' + (oy1 - oy0) + '" ' +
+    'fill="#ffffff" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5,3" rx="1"/>'
+  );
+  // Outlet label
+  parts.push(
+    '<text x="' + ((ox0 + ox1) / 2) + '" y="' + ((oy0 + oy1) / 2 + 4) + '" ' +
+    'text-anchor="middle" font-size="11" fill="#b91c1c" font-weight="600">' +
+    '出口 ' + oW + '×' + oH + '</text>'
+  );
+
+  // ---- Grid points ----
+  var cols = state.cols;
+  var rows = state.rows;
+  var eps = 1e-6;
+  var dist = String(state.activeVelDist);
+  var points = (state.velocity[dist] && state.velocity[dist].points) || [];
+
+  for (var r = 0; r < rows; r++) {
+    var ymm = rows > 1 ? (mH * r / (rows - 1)) : 0;
+    for (var c = 0; c < cols; c++) {
+      var xmm = cols > 1 ? (mW * c / (cols - 1)) : 0;
+      var inOutlet = (xmm >= outletLeftMM - eps && xmm <= outletRightMM + eps &&
+                      ymm >= outletBottomMM - eps && ymm <= outletTopMM + eps);
+      var sx = toSvgX(xmm);
+      var sy = toSvgY(ymm);
+      var idx = r * cols + c;
+      var isHighlighted = (idx === _highlightedGridIdx);
+      var baseRadius = inOutlet ? 5 : 4;
+      var radius = isHighlighted ? (baseRadius + 2) : baseRadius;
+      var cls = "grid-svg-grid-point " + (inOutlet ? "inside" : "outside") +
+                (isHighlighted ? " highlighted" : "");
+      parts.push(
+        '<circle class="' + cls + '" cx="' + sx + '" cy="' + sy + '" r="' + radius +
+        '" data-grid-idx="' + idx + '">' +
+        '<title>点 ' + (idx + 1) + ' (X=' + xmm.toFixed(1) + ', Y=' + ymm.toFixed(1) + ') ' +
+        (inOutlet ? '出口内' : '出口外') + '</title></circle>'
+      );
+    }
+  }
+
+  // ---- Axes (arrows) ----
+  // X-axis: along bottom, from (0,0) to (mW, 0), pointing right
+  var xAxisY = toSvgY(0) + 8;
+  parts.push(
+    '<line x1="' + (toSvgX(0) - 5) + '" y1="' + xAxisY + '" x2="' + (toSvgX(mW) + 10) + '" y2="' + xAxisY +
+    '" stroke="#334155" stroke-width="1.5" marker-end="url(#arrowBlack)"/>'
+  );
+  parts.push(
+    '<text x="' + (toSvgX(mW) + 16) + '" y="' + (xAxisY + 4) + '" ' +
+    'font-size="12" fill="#334155" font-weight="600">X &rarr;</text>'
+  );
+
+  // Y-axis: along left, from (0,0) to (0, mH), pointing up
+  var yAxisX = toSvgX(0) - 8;
+  parts.push(
+    '<line x1="' + yAxisX + '" y1="' + (toSvgY(0) + 5) + '" x2="' + yAxisX + '" y2="' + (toSvgY(mH) - 10) +
+    '" stroke="#334155" stroke-width="1.5" marker-end="url(#arrowBlack)"/>'
+  );
+  parts.push(
+    '<text x="' + (yAxisX - 4) + '" y="' + (toSvgY(mH) - 14) + '" ' +
+    'text-anchor="middle" font-size="12" fill="#334155" font-weight="600">Y &uarr;</text>'
+  );
+
+  // ---- Origin marker (red dot + label) ----
+  var ox = toSvgX(0), oy = toSvgY(0);
+  parts.push('<circle cx="' + ox + '" cy="' + oy + '" r="4" fill="#dc2626" stroke="#7f1d1d" stroke-width="1"/>');
+  // Label below origin, pointer arrow from label to the origin dot
+  var labelX = ox + 5;
+  var labelY = svgH - 4;   // near bottom edge
+  parts.push(
+    '<line x1="' + (labelX + 20) + '" y1="' + (labelY - 10) + '" x2="' + (ox + 3) + '" y2="' + (oy + 5) +
+    '" stroke="#dc2626" stroke-width="1" marker-end="url(#arrowRed)"/>'
+  );
+  parts.push(
+    '<text x="' + labelX + '" y="' + labelY + '" text-anchor="start" ' +
+    'font-size="11" fill="#b91c1c" font-weight="700">(0,0) 起点</text>'
+  );
+
+  // ---- (W, H) corner label ----
+  var whx = toSvgX(mW), why = toSvgY(mH);
+  parts.push(
+    '<text x="' + (whx + 6) + '" y="' + (why - 4) + '" font-size="11" fill="#1e3a8a" font-weight="700">' +
+    '(' + mW + ', ' + mH + ')</text>'
+  );
+
+  // ---- Tick labels at origin and far corners ----
+  // X=0 tick
+  parts.push('<text x="' + ox + '" y="' + (xAxisY + 16) + '" text-anchor="middle" font-size="10" fill="#64748b">0</text>');
+  // X=W tick
+  parts.push('<text x="' + toSvgX(mW) + '" y="' + (xAxisY + 16) + '" text-anchor="middle" font-size="10" fill="#64748b">' + mW + '</text>');
+  // Y=0 tick
+  parts.push('<text x="' + (yAxisX - 6) + '" y="' + (oy + 4) + '" text-anchor="end" font-size="10" fill="#64748b">0</text>');
+  // Y=H tick
+  parts.push('<text x="' + (yAxisX - 6) + '" y="' + (toSvgY(mH) + 4) + '" text-anchor="end" font-size="10" fill="#64748b">' + mH + '</text>');
+
+  // ---- Title / dimensions text (top-left) ----
+  parts.push(
+    '<text x="' + padLeft + '" y="18" font-size="12" fill="#1e3a8a" font-weight="700">' +
+    state.prototype + '　测量区域 ' + mW + '×' + mH + ' mm　网格 ' + cols + '×' + rows + '</text>'
+  );
+
+  svg.innerHTML = parts.join("");
+
+  // Mark the SVG as unused variable to suppress warnings
+  void points;
+}
+
+/* Highlight a grid point when a row gains focus */
+function highlightGridPoint(idx) {
+  _highlightedGridIdx = idx;
+  renderGridPreviewSVG();
+}
+
+function clearGridHighlight() {
+  if (_highlightedGridIdx !== -1) {
+    _highlightedGridIdx = -1;
+    renderGridPreviewSVG();
+  }
+}
+
+/* =============================================================
+   SVG PARTICLE LOCATION DIAGRAM (Particles Tab)
+   - Shows outlet face with 6 measurement points: C, E1-E4, O
+   ============================================================= */
+function renderParticleLocSVG() {
+  var svg = document.getElementById("partLocSVG");
+  if (!svg) return;
+
+  // SVG canvas
+  var svgW = 280, svgH = 220;
+  // Outlet square (centered, with room for labels)
+  var sqSize = 120;
+  var sqX = 70;        // left edge
+  var sqY = 50;        // top edge
+  var sqRight = sqX + sqSize;
+  var sqBottom = sqY + sqSize;
+  var cx = sqX + sqSize / 2;
+  var cy = sqY + sqSize / 2;
+
+  var parts = [];
+
+  // Arrow marker for "O" offset
+  parts.push(
+    '<defs>' +
+    '<marker id="arrowPart" markerWidth="8" markerHeight="8" refX="7" refY="2.5" orient="auto">' +
+    '<path d="M0,0 L0,5 L7,2.5 z" fill="#0891b2"/></marker>' +
+    '</defs>'
+  );
+
+  // Title
+  parts.push(
+    '<text x="' + (svgW / 2) + '" y="18" text-anchor="middle" font-size="12" fill="#1e3a8a" font-weight="700">' +
+    '颗粒测点位置 (Particle Locations)</text>'
+  );
+
+  // Outlet square
+  parts.push(
+    '<rect x="' + sqX + '" y="' + sqY + '" width="' + sqSize + '" height="' + sqSize + '" ' +
+    'fill="#e0f2fe" stroke="#1e3a8a" stroke-width="1.5" stroke-dasharray="4,2" rx="2"/>'
+  );
+  parts.push(
+    '<text x="' + cx + '" y="' + (sqY - 4) + '" text-anchor="middle" font-size="10" fill="#1e3a8a">' +
+    '出口面</text>'
+  );
+
+  // Define points: loc -> {x, y, labelDx, labelDy, textAnchor}
+  // For "O", offset to the right + arrow indicating "30cm outside"
+  var locs = {
+    "C":  { x: cx,       y: cy,       ldx: 0,   ldy: -10, anchor: "middle" },
+    "E1": { x: sqX,      y: cy,       ldx: -8,  ldy: 4,   anchor: "end" },
+    "E2": { x: sqRight,  y: cy,       ldx: 8,   ldy: 4,   anchor: "start" },
+    "E3": { x: cx,       y: sqY,      ldx: 10,  ldy: -4,  anchor: "start" },
+    "E4": { x: cx,       y: sqBottom, ldx: 10,  ldy: 12,  anchor: "start" }
+  };
+
+  // Draw C, E1-E4
+  ["C", "E1", "E2", "E3", "E4"].forEach(function(loc) {
+    var p = locs[loc];
+    var isHi = (_highlightedPartLoc === loc);
+    var r = isHi ? 8 : 6;
+    var cls = "part-svg-point" + (isHi ? " highlighted" : "");
+    parts.push(
+      '<circle class="' + cls + '" cx="' + p.x + '" cy="' + p.y + '" r="' + r +
+      '" fill="#2563eb" stroke="#1e3a8a" stroke-width="1"/>'
+    );
+    parts.push(
+      '<text x="' + (p.x + p.ldx) + '" y="' + (p.y + p.ldy) + '" text-anchor="' + p.anchor +
+      '" font-size="11" font-weight="700" fill="#1e3a8a">' + loc + '</text>'
+    );
+  });
+
+  // Legend at bottom
+  parts.push(
+    '<text x="' + (svgW / 2) + '" y="' + (svgH - 20) + '" text-anchor="middle" font-size="10" fill="#64748b">' +
+    'C=中心 | E1=左边 E2=右边 E3=上边 E4=下边</text>'
+  );
+
+  svg.innerHTML = parts.join("");
+}
+
+/* =============================================================
+   VELOCITY TABLE → GRID SVG HIGHLIGHT SYNC
+   ============================================================= */
+velTableBody.addEventListener("focusin", function(e) {
+  var tr = e.target.closest("tr[data-row-idx]");
+  if (!tr) return;
+  var idx = parseInt(tr.getAttribute("data-row-idx"));
+  if (!isNaN(idx)) highlightGridPoint(idx);
+});
+velTableBody.addEventListener("click", function(e) {
+  var tr = e.target.closest("tr[data-row-idx]");
+  if (!tr) return;
+  var idx = parseInt(tr.getAttribute("data-row-idx"));
+  if (!isNaN(idx)) highlightGridPoint(idx);
+});
+// Clicking elsewhere (outside velocity table and SVG) clears the highlight
+document.addEventListener("click", function(e) {
+  if (!e.target.closest("#velTableBody") && !e.target.closest("#gridPreviewSVG")) {
+    clearGridHighlight();
+  }
+});
+
+/* Also allow clicking a grid point in the SVG to focus the matching row */
+document.getElementById("gridPreviewSVG").addEventListener("click", function(e) {
+  var t = e.target;
+  if (t && t.dataset && t.dataset.gridIdx !== undefined) {
+    var idx = parseInt(t.dataset.gridIdx);
+    if (!isNaN(idx)) {
+      highlightGridPoint(idx);
+      var row = velTableBody.querySelector('tr[data-row-idx="' + idx + '"]');
+      if (row) {
+        row.scrollIntoView({ behavior: "smooth", block: "center" });
+        var input = row.querySelector('input[data-run="run1"]');
+        if (input) input.focus();
+      }
+    }
+  }
+});
+
+/* =============================================================
+   CONFIG CHANGE → SVG REDRAW
+   ============================================================= */
+// Measurement/outlet/grid inputs: redraw preview live
+[elOutletW, elOutletH, elMeasureW, elMeasureH, elCols, elRows].forEach(function(el) {
+  el.addEventListener("input", function() {
+    // Update state so SVG reflects the new values immediately
+    syncMetaFromDOM();
+    renderGridPreviewSVG();
+  });
+});
+
+/* =============================================================
+   INITIALIZATION ON PAGE LOAD
+   ============================================================= */
+function init() {
+  // Set default prototype
+  var def = PROTO_DEFAULTS[state.prototype];
+  state.outletW = def.outletW;
+  state.outletH = def.outletH;
+  state.measureW = def.measureW;
+  state.measureH = def.measureH;
+  state.cols = def.cols;
+  state.rows = def.rows;
+  state.date = todayStr();
+
+  // Try to load from localStorage (migrates legacy data if needed)
+  loadFromLocalStorage();
+
+  // Ensure all data structures exist and inOutlet flags are current
+  initVelocityData(false);
+  initParticleData();
+  initParticleAmbientData();
+  initNoiseData();
+  initNoiseAmbientData();
+
+  // Sync UI
+  syncMetaToDOM();
+  // Initialise highlighted particle location to the active one
+  _highlightedPartLoc = state.activePartLoc;
+  renderAll();
+  showSaveStatus(true);
+}
+
+init();
+
+})();
+</script>
+
+</body>
+</html>

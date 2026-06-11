@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prototype Evidence Pack — Portable Ultraclean Airflow Canopy | UCL MECH0073 Group 22</title>
+<style>
+:root {
+  --purple: #5B1A8B;
+  --purple-light: #7B2CB0;
+  --teal: #00798C;
+  --teal-dark: #015563;
+  --coral: #D13A26;
+  --amber: #B45309;
+  --green: #15803D;
+  --bg: #FFFFFF;
+  --bg2: #F4F6F9;
+  --bg3: #EBEEF3;
+  --card: #FFFFFF;
+  --text: #161A20;
+  --text-dim: #5B6573;
+  --border: #E2E7EC;
+  --shadow: 0 1px 3px rgba(20,30,48,0.06), 0 1px 2px rgba(20,30,48,0.04);
+  --shadow-lg: 0 8px 30px rgba(20,30,48,0.10);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  background: var(--bg); color: var(--text); line-height: 1.7; overflow-x: hidden;
+}
+::selection { background: var(--teal); color: #fff; }
+
+/* ── NAV ── */
+nav {
+  position: fixed; top:0; left:0; right:0; z-index:1000;
+  background: rgba(255,255,255,0.85); backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+}
+nav .inner {
+  max-width:1400px; margin:0 auto; padding:0 40px;
+  display:flex; align-items:center; justify-content:space-between; height:64px;
+}
+nav .logo { display:flex; align-items:center; gap:12px; text-decoration:none; }
+nav .logo img { height:28px; }
+nav .logo span { font-weight:700; font-size:14px; color:var(--text); letter-spacing:0.5px; }
+nav ul { list-style:none; display:flex; gap:18px; }
+nav a { color:var(--text-dim); text-decoration:none; font-size:12.5px; font-weight:500;
+  letter-spacing:0.2px; transition:color 0.2s; text-transform:uppercase; white-space:nowrap; }
+nav a:hover, nav a.active { color:var(--teal); }
+.hamburger { display:none; cursor:pointer; flex-direction:column; gap:5px; padding:6px; z-index:1100; }
+.hamburger span { width:24px; height:2px; background:var(--text); transition:transform 0.3s, opacity 0.2s; }
+nav.open .hamburger span:nth-child(1) { transform:translateY(7px) rotate(45deg); }
+nav.open .hamburger span:nth-child(2) { opacity:0; }
+nav.open .hamburger span:nth-child(3) { transform:translateY(-7px) rotate(-45deg); }
+
+/* ── HERO ── */
+.hero {
+  min-height:100vh; display:flex; align-items:center; justify-content:center;
+  position:relative; overflow:hidden;
+  background: linear-gradient(160deg, #FFFFFF 0%, #F3F0FA 38%, #EAF6F8 70%, #FFFFFF 100%);
+}
+.hero::before {
+  content:''; position:absolute; inset:0;
+  background: radial-gradient(ellipse 800px 600px at 30% 40%, rgba(91,26,139,0.08), transparent),
+              radial-gradient(ellipse 600px 500px at 70% 60%, rgba(0,121,140,0.07), transparent);
+}
+.hero-content { position:relative; z-index:2; max-width:1000px; padding:120px 40px 80px; text-align:center; }
+.hero-badge {
+  display:inline-flex; align-items:center; gap:8px; padding:6px 18px;
+  border:1px solid var(--border); border-radius:100px;
+  font-size:12px; color:var(--text-dim); letter-spacing:1px; text-transform:uppercase;
+  margin-bottom:32px;
+}
+.hero-badge .dot { width:6px; height:6px; border-radius:50%; background:var(--teal);
+  animation: pulse 2s ease-in-out infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+.hero h1 {
+  font-size:clamp(36px,6vw,72px); font-weight:800; line-height:1.1;
+  letter-spacing:-2px; margin-bottom:24px;
+  background: linear-gradient(120deg, #161A20 0%, #5B1A8B 55%, #00798C 100%);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+}
+.hero .subtitle {
+  font-size:clamp(16px,2vw,22px); color:var(--text-dim); max-width:700px; margin:0 auto 48px;
+  font-weight:300; line-height:1.6;
+}
+.hero-stats { display:flex; justify-content:center; gap:48px; flex-wrap:wrap; margin-bottom:48px; }
+.hero-stat { text-align:center; }
+.hero-stat .num {
+  font-size:48px; font-weight:800; letter-spacing:-2px;
+  background: linear-gradient(135deg, var(--teal), var(--teal-dark));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+}
+.hero-stat .label { font-size:13px; color:var(--text-dim); text-transform:uppercase; letter-spacing:1px; margin-top:4px; }
+.hero-cta { display:flex; gap:16px; justify-content:center; flex-wrap:wrap; }
+.btn {
+  display:inline-flex; align-items:center; gap:8px; padding:14px 32px;
+  border-radius:12px; font-size:14px; font-weight:600; text-decoration:none;
+  transition: all 0.3s; cursor:pointer; border:none;
+}
+.btn-primary { background:var(--teal); color:#fff; }
+.btn-primary:hover { background:var(--teal-dark); transform:translateY(-2px); box-shadow:0 8px 30px rgba(0,166,181,0.3); }
+.btn-outline { background:transparent; color:var(--text); border:1px solid var(--border); }
+.btn-outline:hover { border-color:var(--teal); color:var(--teal); }
+
+/* ── SECTIONS ── */
+section { padding:100px 40px; }
+.section-inner { max-width:1200px; margin:0 auto; }
+.section-label {
+  display:inline-block; font-size:11px; font-weight:700; letter-spacing:2px;
+  text-transform:uppercase; color:var(--teal); margin-bottom:16px;
+  padding:4px 12px; background:rgba(0,166,181,0.1); border-radius:4px;
+}
+.section-title {
+  font-size:clamp(28px,4vw,48px); font-weight:800; letter-spacing:-1px;
+  margin-bottom:20px; line-height:1.2;
+}
+.section-desc { font-size:18px; color:var(--text-dim); max-width:700px; margin-bottom:48px; line-height:1.7; }
+
+/* ── CARDS ── */
+.card {
+  background:var(--card); border:1px solid var(--border); border-radius:16px;
+  overflow:hidden; transition: transform 0.3s, border-color 0.3s;
+}
+.card:hover { transform:translateY(-4px); border-color:rgba(0,121,140,0.35); box-shadow:var(--shadow-lg); }
+
+/* ── soft elevation for the light theme ── */
+nav { box-shadow:0 2px 14px rgba(20,30,48,0.05); }
+.card, .result-card, .spec-card, .limit-card, .handover-item, .term-card,
+.gallery-item, .team-member, .stl-stage, .build-video, .build-clip,
+.proto-hero-img, .poster-display { box-shadow:var(--shadow); }
+.gallery-item:hover, .spec-card:hover { box-shadow:var(--shadow-lg); }
+
+/* ── GALLERY ── */
+.gallery { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:16px; margin-bottom:24px; }
+.gallery-item {
+  background:var(--card); border:1px solid var(--border); border-radius:12px;
+  overflow:hidden; cursor:pointer; transition:all 0.3s;
+}
+.gallery-item:hover { border-color:var(--teal); transform:scale(1.02); }
+.gallery-item img { width:100%; height:auto; display:block; }
+.gallery-item .caption {
+  padding:10px 14px; font-size:12px; color:var(--text-dim);
+  border-top:1px solid var(--border);
+}
+
+/* ── LIGHTBOX ── */
+.lightbox {
+  display:none; position:fixed; inset:0; z-index:2000;
+  background:rgba(255,255,255,0.97); align-items:center; justify-content:center; cursor:zoom-out;
+}
+.lightbox.active { display:flex; }
+.lightbox img { max-width:92vw; max-height:90vh; object-fit:contain; border-radius:8px; }
+.lightbox .close {
+  position:absolute; top:20px; right:24px; font-size:32px; color:var(--text);
+  cursor:pointer; width:48px; height:48px; display:flex; align-items:center;
+  justify-content:center; border-radius:12px; background:rgba(0,0,0,0.05);
+}
+.lightbox .lb-caption {
+  position:absolute; bottom:24px; left:50%; transform:translateX(-50%);
+  color:var(--text-dim); font-size:14px; background:rgba(255,255,255,0.92); border:1px solid var(--border);
+  padding:8px 20px; border-radius:8px; max-width:80vw; text-align:center;
+}
+
+/* ── LAYOUT ── */
+.grid-2 { display:grid; grid-template-columns:repeat(2,1fr); gap:24px; }
+.grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+.proto-header { display:grid; grid-template-columns:1fr 1fr; gap:40px; margin-bottom:32px; align-items:start; }
+.proto-hero-img { border-radius:16px; overflow:hidden; background:var(--bg3); }
+.proto-hero-img img { width:100%; height:auto; display:block; cursor:pointer; }
+.proto-info h3 { font-size:28px; font-weight:800; margin-bottom:8px; }
+.proto-info .role { color:var(--teal); font-size:14px; font-weight:600; text-transform:uppercase;
+  letter-spacing:1px; margin-bottom:16px; }
+.proto-info p { color:var(--text-dim); font-size:15px; margin-bottom:12px; }
+.spec-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-top:16px; }
+.spec-item {
+  padding:10px 14px; background:var(--bg3); border-radius:8px;
+  border:1px solid var(--border); font-size:13px;
+}
+.spec-item .val { font-weight:700; color:var(--teal); font-size:15px; }
+.spec-item .lbl { color:var(--text-dim); margin-top:2px; font-size:12px; }
+
+/* ── OVERVIEW ── */
+.overview-grid { display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center; }
+.feature-list { list-style:none; }
+.feature-list li {
+  padding:12px 0; border-bottom:1px solid var(--border);
+  display:flex; align-items:flex-start; gap:12px; font-size:14px;
+}
+.feature-list .icon {
+  width:32px; height:32px; border-radius:8px; display:flex; align-items:center;
+  justify-content:center; font-size:16px; flex-shrink:0;
+}
+.feature-list .icon.teal { background:rgba(0,166,181,0.15); color:var(--teal); }
+.feature-list .icon.purple { background:rgba(80,7,120,0.15); color:var(--purple-light); }
+.feature-list .icon.coral { background:rgba(232,84,63,0.15); color:var(--coral); }
+.feature-list strong { display:block; margin-bottom:2px; }
+.feature-list span { color:var(--text-dim); font-size:13px; }
+
+/* ── SUBSECTION ── */
+.subsection {
+  padding:60px 0; border-top:1px solid var(--border);
+}
+.subsection:first-of-type { border-top:none; padding-top:0; }
+.sub-label {
+  display:inline-block; font-size:11px; font-weight:700; letter-spacing:1.5px;
+  text-transform:uppercase; padding:3px 10px; border-radius:4px; margin-bottom:12px;
+}
+.sub-h { font-size:24px; font-weight:800; margin-bottom:8px; }
+.sub-desc { font-size:15px; color:var(--text-dim); margin-bottom:24px; max-width:700px; }
+
+/* ── COLLAPSIBLE ── */
+.collapsible-header {
+  display:flex; align-items:center; gap:10px; cursor:pointer;
+  padding:12px 16px; background:var(--bg3); border:1px solid var(--border);
+  border-radius:10px; margin:16px 0 8px; font-size:15px; font-weight:600;
+  transition: border-color 0.2s; user-select:none;
+}
+.collapsible-header:hover { border-color:var(--teal); }
+.collapsible-header .arrow { transition:transform 0.3s; font-size:12px; color:var(--text-dim); }
+.collapsible-header.open .arrow { transform:rotate(90deg); }
+.collapsible-body { display:none; padding:8px 0; }
+.collapsible-body.open { display:block; }
+
+/* ── INNOVATION ── */
+.innovation-layout { display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:start; }
+.innovation-img img { width:100%; height:auto; border-radius:16px; cursor:pointer; }
+.stage-card {
+  padding:20px; background:var(--bg3); border-radius:12px;
+  border-left:3px solid var(--teal); margin-bottom:16px;
+}
+.stage-card h4 { font-size:16px; margin-bottom:6px; }
+.stage-card p { font-size:14px; color:var(--text-dim); }
+
+/* ── RESULTS ── */
+.results-hero { display:grid; grid-template-columns:repeat(4,1fr); gap:20px; margin-bottom:48px; }
+.result-card {
+  padding:28px; background:var(--card); border:1px solid var(--border);
+  border-radius:16px; text-align:center;
+}
+.result-card .big {
+  font-size:42px; font-weight:800; letter-spacing:-2px;
+  background:linear-gradient(135deg, var(--teal), var(--teal-dark));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+}
+.result-card .big.coral-grad {
+  background:linear-gradient(135deg, var(--coral), var(--amber));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+}
+.result-card h4 { font-size:14px; font-weight:700; margin:8px 0 4px; }
+.result-card p { font-size:12px; color:var(--text-dim); }
+
+/* ── TABLES ── */
+.data-table { width:100%; border-collapse:collapse; font-size:14px; margin:20px 0; }
+.data-table th {
+  text-align:left; padding:12px 16px; font-weight:700; font-size:12px;
+  text-transform:uppercase; letter-spacing:1px; color:var(--text-dim);
+  border-bottom:2px solid var(--border);
+}
+.data-table td { padding:12px 16px; border-bottom:1px solid var(--border); }
+.data-table tr:hover td { background:rgba(0,166,181,0.05); }
+.highlight { color:var(--teal); font-weight:700; }
+.dim { color:var(--text-dim); }
+.sr-matrix { width:100%; border-collapse:collapse; font-size:13px; margin:20px 0; }
+.sr-matrix th { padding:10px 12px; text-align:left; font-size:11px; text-transform:uppercase;
+  letter-spacing:1px; color:var(--text-dim); border-bottom:2px solid var(--border); }
+.sr-matrix td { padding:10px 12px; border-bottom:1px solid var(--border); }
+.sr-met { color:var(--green); font-weight:700; }
+.sr-partial { color:var(--amber); font-weight:700; }
+.sr-fail { color:var(--coral); font-weight:700; }
+
+/* wide tables scroll inside their own box instead of stretching the page */
+.table-scroll { overflow-x:auto; -webkit-overflow-scrolling:touch; margin:20px 0; }
+.table-scroll > table { margin:0; }
+@media(max-width:768px) {
+  .table-scroll.wide > table { min-width:520px; }
+}
+
+/* ── SPECS ── */
+.specs-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+.spec-card {
+  padding:28px; background:var(--card); border:1px solid var(--border);
+  border-radius:16px; transition:border-color 0.3s;
+}
+.spec-card:hover { border-color:rgba(0,166,181,0.3); }
+.spec-card .icon-box {
+  width:48px; height:48px; border-radius:12px; display:flex; align-items:center;
+  justify-content:center; font-size:22px; margin-bottom:16px;
+}
+.spec-card h4 { font-size:16px; font-weight:700; margin-bottom:8px; }
+.spec-card p { font-size:13px; color:var(--text-dim); line-height:1.6; }
+
+/* ── TEAM ── */
+.team-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:20px; text-align:center; }
+.team-member {
+  padding:28px 16px; background:var(--card); border:1px solid var(--border);
+  border-radius:16px;
+}
+.team-avatar {
+  width:64px; height:64px; border-radius:50%; margin:0 auto 16px;
+  background:linear-gradient(135deg, var(--purple), var(--teal));
+  display:flex; align-items:center; justify-content:center;
+  font-size:24px; font-weight:700; color:#fff;
+}
+.team-member h4 { font-size:15px; font-weight:700; }
+
+/* ── FOOTER ── */
+footer {
+  padding:60px 40px; background:var(--bg2); border-top:1px solid var(--border); text-align:center;
+}
+footer .footer-logo { display:flex; align-items:center; gap:12px; justify-content:center; margin-bottom:20px; }
+footer .footer-logo img { height:32px; }
+footer p { font-size:13px; color:var(--text-dim); margin-bottom:8px; }
+footer .divider { width:60px; height:2px; background:var(--teal); margin:20px auto; border-radius:1px; }
+
+/* ── PLAIN-LANGUAGE CALLOUT ── */
+.plain-callout {
+  display:flex; gap:18px; align-items:flex-start;
+  padding:24px 28px; margin-top:28px;
+  background:linear-gradient(135deg, rgba(0,166,181,0.08), rgba(80,7,120,0.06));
+  border:1px solid var(--border); border-left:3px solid var(--teal);
+  border-radius:14px;
+}
+.plain-callout .pc-icon { font-size:26px; flex-shrink:0; line-height:1.3; }
+.plain-callout h4 {
+  font-size:12px; font-weight:700; margin-bottom:8px; color:var(--teal);
+  text-transform:uppercase; letter-spacing:1.5px;
+}
+.plain-callout p { font-size:15.5px; color:var(--text); line-height:1.75; }
+.plain-callout p + p { margin-top:10px; }
+
+/* ── GLOSSARY ── */
+.glossary { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:14px; }
+.term-card {
+  padding:16px 18px; background:var(--card); border:1px solid var(--border); border-radius:12px;
+}
+.term-card .gt { font-weight:700; font-size:14px; color:var(--teal); margin-bottom:5px; }
+.term-card .gd { font-size:13px; color:var(--text-dim); line-height:1.6; }
+
+/* inline explained term — dotted underline + native hover tooltip */
+.term { border-bottom:1px dotted var(--text-dim); cursor:help; }
+
+/* ── BUILD EVIDENCE ── */
+.build-layout { display:grid; grid-template-columns:330px 1fr; gap:40px; align-items:start; margin-bottom:8px; }
+.build-video { border-radius:16px; overflow:hidden; border:1px solid var(--border); background:var(--bg3); }
+.build-video video { width:100%; display:block; max-height:580px; }
+.build-video .vcap { padding:10px 14px; font-size:12px; color:var(--text-dim); border-top:1px solid var(--border); background:var(--card); }
+.build-clip { max-width:760px; border-radius:16px; overflow:hidden; border:1px solid var(--border); background:var(--bg3); }
+.build-clip video { width:100%; display:block; }
+.build-clip .vcap { padding:10px 14px; font-size:12px; color:var(--text-dim); border-top:1px solid var(--border); background:var(--card); }
+.evidence-list { list-style:none; }
+.evidence-list li { padding:13px 0; border-bottom:1px solid var(--border); display:flex; gap:12px; align-items:flex-start; font-size:14px; }
+.evidence-list li:last-child { border-bottom:none; }
+.evidence-list .chk { color:var(--teal); font-size:11px; margin-top:4px; flex-shrink:0; }
+.evidence-list strong { display:block; margin-bottom:2px; }
+.evidence-list span { color:var(--text-dim); font-size:13px; }
+
+/* ── STL 3D VIEWER ── */
+.stl-stage { display:grid; grid-template-columns:1fr 250px; gap:16px; background:var(--card); border:1px solid var(--border); border-radius:16px; padding:16px; }
+#stlCanvasWrap { position:relative; background:radial-gradient(ellipse at 50% 28%, #FFFFFF, #E6EBF1); border-radius:12px; overflow:hidden; min-height:440px; cursor:grab; }
+#stlCanvasWrap:active { cursor:grabbing; }
+#stlCanvas { display:block; width:100%; height:100%; }
+.stl-loading { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:var(--text-dim); font-size:13px; pointer-events:none; }
+.stl-side { display:flex; flex-direction:column; }
+.stl-parts { display:flex; flex-direction:column; gap:8px; }
+.stl-part-btn { text-align:left; padding:10px 12px; background:var(--bg3); border:1px solid var(--border); border-radius:8px; color:var(--text); cursor:pointer; transition:border-color .2s, background .2s; }
+.stl-part-btn:hover { border-color:var(--teal); }
+.stl-part-btn.active { border-color:var(--teal); background:rgba(0,166,181,0.12); }
+.stl-part-btn .pn { font-weight:600; font-size:13px; display:block; }
+.stl-part-btn .pnote { font-size:11px; color:var(--text-dim); margin-top:2px; display:block; }
+.stl-meta { margin-top:auto; padding-top:14px; }
+.stl-dl a { display:inline-block; color:var(--teal); font-size:13px; font-weight:600; text-decoration:none; }
+.stl-dl a:hover { text-decoration:underline; }
+.stl-hint { font-size:11px; color:var(--text-dim); margin-top:10px; line-height:1.6; }
+
+/* ── LIMITATIONS ── */
+.limit-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; margin-bottom:28px; }
+.limit-card { padding:24px; background:var(--card); border:1px solid var(--border); border-radius:16px; border-top:3px solid var(--coral); }
+.limit-card.partial { border-top-color:var(--amber); }
+.limit-card .tag { font-size:11px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--text-dim); }
+.limit-card h4 { font-size:17px; margin:6px 0 14px; }
+.limit-row { display:flex; justify-content:space-between; gap:12px; font-size:13px; padding:7px 0; border-bottom:1px solid var(--border); }
+.limit-row:last-of-type { border-bottom:none; }
+.limit-row .k { color:var(--text-dim); }
+.limit-row .target { color:var(--green); font-weight:700; }
+.limit-row .measured { color:var(--coral); font-weight:700; }
+.limit-card.partial .measured { color:var(--amber); }
+.fix-note { padding:22px 26px; background:rgba(0,166,181,0.08); border:1px solid var(--border); border-left:3px solid var(--teal); border-radius:12px; }
+.fix-note h4 { color:var(--teal); font-size:12px; text-transform:uppercase; letter-spacing:1.5px; margin-bottom:10px; }
+.fix-note p { font-size:14.5px; color:var(--text); line-height:1.75; }
+.fix-note p + p { margin-top:10px; }
+
+/* ── HANDOVER ── */
+.handover-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; }
+.handover-item { display:flex; gap:14px; align-items:flex-start; padding:16px 18px; background:var(--card); border:1px solid var(--border); border-radius:12px; }
+.handover-item .hicon { font-size:18px; flex-shrink:0; line-height:1.4; }
+.handover-item h4 { font-size:14px; margin-bottom:3px; }
+.handover-item p { font-size:12.5px; color:var(--text-dim); line-height:1.55; }
+.handover-item .status { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; margin-top:7px; display:inline-block; }
+.status.inc { color:var(--green); }
+.status.supp { color:var(--amber); }
+.handover-item a { color:var(--teal); text-decoration:none; font-weight:600; }
+.handover-item a:hover { text-decoration:underline; }
+
+/* ── RESPONSIVE ── */
+@media(max-width:1024px) {
+  .grid-3, .specs-grid { grid-template-columns:repeat(2,1fr); }
+  .results-hero { grid-template-columns:repeat(2,1fr); }
+  .team-grid { grid-template-columns:repeat(3,1fr); }
+  .overview-grid, .proto-header, .innovation-layout { grid-template-columns:1fr; }
+  .glossary { grid-template-columns:repeat(2,1fr); }
+  .build-layout { grid-template-columns:1fr; gap:24px; }
+  .build-video { max-width:360px; }
+}
+/* ── nav collapses to a hamburger dropdown before the 12 links crowd ── */
+@media(max-width:1180px) {
+  .hamburger { display:flex; }
+  nav ul {
+    position:absolute; top:64px; left:0; right:0;
+    flex-direction:column; gap:0; display:none;
+    background:rgba(255,255,255,0.98); backdrop-filter:blur(20px);
+    border-bottom:1px solid var(--border);
+    max-height:calc(100vh - 64px); overflow-y:auto;
+  }
+  nav.open ul { display:flex; }
+  nav ul li { width:100%; border-top:1px solid var(--border); }
+  nav ul a { display:block; padding:16px 40px; font-size:14px; }
+}
+@media(max-width:768px) {
+  section { padding:60px 20px; }
+  .grid-2, .specs-grid, .results-hero { grid-template-columns:1fr; }
+  .team-grid { grid-template-columns:repeat(2,1fr); }
+  .gallery { grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); }
+  .glossary { grid-template-columns:1fr; }
+  .plain-callout { flex-direction:column; gap:10px; padding:20px; }
+  nav .inner { padding:0 20px; }
+  .hero-stats { gap:20px 28px; }
+  .hero-stat .num { font-size:34px; }
+  .hero-cta { width:100%; }
+  .hero-cta .btn { flex:1; justify-content:center; }
+  .limit-grid, .handover-grid { grid-template-columns:1fr; }
+  .stl-stage { grid-template-columns:1fr; }
+  #stlCanvasWrap { min-height:340px; }
+}
+@media(max-width:420px) {
+  .hero-stats { gap:16px 20px; }
+  .hero-stat { min-width:96px; }
+  .team-grid { grid-template-columns:1fr; }
+}
+
+/* ── ANIMATIONS ── */
+.fade-in { opacity:0; transform:translateY(30px); transition: opacity 0.6s, transform 0.6s; }
+.fade-in.visible { opacity:1; transform:translateY(0); }
+
+::-webkit-scrollbar { width:8px; }
+::-webkit-scrollbar-track { background:var(--bg); }
+::-webkit-scrollbar-thumb { background:var(--border); border-radius:4px; }
+
+.poster-display { max-width:600px; margin:0 auto; border-radius:16px; overflow:hidden;
+  border:1px solid var(--border); cursor:pointer; }
+.poster-display img { width:100%; height:auto; display:block; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="inner">
+    <a href="#" class="logo">
+      <img src="img/ucl_logo.png" alt="UCL">
+      <span>MECH0073 &middot; Group 22</span>
+    </a>
+    <ul>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#proto-p1">P1</a></li>
+      <li><a href="#proto-p2">P2</a></li>
+      <li><a href="#proto-p3">P3</a></li>
+      <li><a href="#build">Build</a></li>
+      <li><a href="#innovation">Innovation</a></li>
+      <li><a href="#results">Results</a></li>
+      <li><a href="#comparison">Comparison</a></li>
+      <li><a href="#limitations">Limits</a></li>
+      <li><a href="#specifications">Specs</a></li>
+      <li><a href="#handover">Handover</a></li>
+      <li><a href="#team">Team</a></li>
+    </ul>
+    <div class="hamburger" onclick="this.closest('nav').classList.toggle('open')">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════════════ HERO ═══════════════════ -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-badge"><span class="dot"></span> Prototype Evidence Pack &middot; UCL MECH0073 Group 22</div>
+    <h1>Portable Ultraclean Airflow Canopy</h1>
+    <p class="subtitle">A portable, <span class="term" title="H14: the top HEPA filter grade (EN 1822-4) — traps 99.995% of the hardest-to-catch particle size">H14-filtered</span> device that delivers a uniform, downward sheet of ultraclean air directly over the surgical field &mdash; supplementing conventional operating-theatre ventilation.</p>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="num">13&times;</div><div class="label">More Even Airflow</div></div>
+      <div class="hero-stat"><div class="num">&gt;1000&times;</div><div class="label">Cleaner at the Edges</div></div>
+      <div class="hero-stat"><div class="num">100%</div><div class="label">Wound-Zone Coverage</div></div>
+      <div class="hero-stat"><div class="num">10.4 kg</div><div class="label">One-Person Portable</div></div>
+    </div>
+    <div class="hero-cta">
+      <a href="#proto-p3" class="btn btn-primary">Explore the Design &darr;</a>
+      <a href="#poster" class="btn btn-outline">View Poster</a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ OVERVIEW ═══════════════════ -->
+<section id="overview" style="background:var(--bg2);">
+  <div class="section-inner">
+    <div class="overview-grid">
+      <div class="fade-in">
+        <span class="section-label">The Problem</span>
+        <h2 class="section-title">Why This Matters</h2>
+        <p style="color:var(--text-dim); margin-bottom:16px;">Surgical site infection (SSI) affects 2&ndash;5% of inpatient surgical procedures in high-income countries (WHO 2018). Airborne bacteria-carrying skin squames shed by theatre staff are a key transmission route.</p>
+        <p style="color:var(--text-dim); margin-bottom:16px;">Room-level ventilation alone cannot guarantee clean conditions at the wound &mdash; lamps, drapes, and staff create local stagnant zones right where protection matters most.</p>
+        <p style="font-weight:600; color:var(--teal);">Commercial mobile devices exist, but no study has compared internal flow-conditioning architectures on the same platform. That is our gap.</p>
+      </div>
+      <div class="fade-in">
+        <ul class="feature-list">
+          <li><div class="icon teal">&#9670;</div><div><strong>Same-Platform Comparison</strong><span>First controlled comparison of open-cavity vs conditioned-cavity on identical fan, filter, ducting, and outlet.</span></div></li>
+          <li><div class="icon purple">&#9632;</div><div><strong>H14 HEPA Filtration</strong><span>EN 1822-4, 99.995% efficiency at MPPS. Medical-grade filtration in a portable form factor.</span></div></li>
+          <li><div class="icon coral">&#9650;</div><div><strong>Experiment-Driven</strong><span>All data from measured results: testo 405i anemometer, Fluke 985 particle counter, Extech 407732 SLM.</span></div></li>
+          <li><div class="icon teal">&#9679;</div><div><strong>Three Iterative Prototypes</strong><span>P1 (feasibility) &rarr; P2 (diagnostic baseline) &rarr; P3 (conditioned cavity). Each informed by measured gaps.</span></div></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Plain-language explainer -->
+    <div class="plain-callout fade-in">
+      <div class="pc-icon">&#128161;</div>
+      <div>
+        <h4>In plain terms</h4>
+        <p>Operating theatres already filter the whole room, but the air directly above the wound can still go stagnant where lamps, drapes and staff get in the way &mdash; exactly where cleanliness matters most. This device stands over the operating area and pushes a gentle, even &ldquo;curtain&rdquo; of medical-grade filtered air straight down onto it, keeping that spot cleaner than the room around it.</p>
+        <p>We built three prototypes to answer one question: <strong>what shape of airflow protects best?</strong> The key finding is that you don&rsquo;t need a stronger fan &mdash; you need a more <em>even</em> flow. Our final design adds two simple plates inside the housing that spread the air out, turning a narrow central jet into a wide, uniform sheet with almost no extra weight or power.</p>
+      </div>
+    </div>
+
+    <!-- Key terms glossary -->
+    <div class="collapsible-header fade-in" onclick="toggleCollapse(this)" style="margin-top:24px;">
+      <span class="arrow">&#9654;</span> Key terms used on this page &mdash; tap to expand
+    </div>
+    <div class="collapsible-body">
+      <div class="glossary">
+        <div class="term-card"><div class="gt">Unidirectional ultraclean air</div><div class="gd">Medical-grade filtered air pushed in one steady downward direction, so contaminants are swept away from the wound instead of swirling back over it.</div></div>
+        <div class="term-card"><div class="gt">H14 HEPA filter</div><div class="gd">The top HEPA grade (EN 1822-4). Traps 99.995% of the hardest-to-catch particle size &mdash; the &ldquo;MPPS&rdquo; (Most Penetrating Particle Size).</div></div>
+        <div class="term-card"><div class="gt">CV (Coefficient of Variation)</div><div class="gd">How even the airflow speed is across the outlet. Lower is better &mdash; 0 would be perfectly uniform. P2 scored 0.92 (very uneven); P3 scored 0.07.</div></div>
+        <div class="term-card"><div class="gt">Protected zone</div><div class="gd">The area where the downward airflow stays at least 0.3 m/s &mdash; fast enough to hold back dirtier room air from drifting in.</div></div>
+        <div class="term-card"><div class="gt">&beta; (open-area ratio)</div><div class="gd">The fraction of the perforated baffle plate that is actually holes (12.4% here). It sets how evenly the plate spreads the flow.</div></div>
+        <div class="term-card"><div class="gt">ISO Class 5</div><div class="gd">A point on the ISO 14644-1 cleanroom scale &mdash; the &ldquo;ultraclean&rdquo; cleanliness target used for surgery.</div></div>
+        <div class="term-card"><div class="gt">SR1&ndash;SR8</div><div class="gd">The eight measurable success requirements the design was judged against: airflow speed, filter grade, uniformity, noise, footprint, weight, and serviceability.</div></div>
+        <div class="term-card"><div class="gt">SSI (Surgical Site Infection)</div><div class="gd">An infection at the surgical wound. Airborne bacteria riding on shed skin flakes are one route &mdash; the route this device targets.</div></div>
+        <div class="term-card"><div class="gt">Spatial CV vs distance</div><div class="gd">Uniformity is measured at several heights below the outlet (5, 15, 30 cm&hellip;). Near-field (&le;30 cm) is the primary evidence; further out is supporting trend.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ P1 ═══════════════════ -->
+<section id="proto-p1">
+  <div class="section-inner">
+    <span class="section-label">Prototype 1</span>
+    <h2 class="section-title fade-in">P1 &mdash; Feasibility</h2>
+    <div class="proto-header fade-in">
+      <div class="proto-hero-img">
+        <img src="img/prototypes/p1_photo.png" alt="Prototype 1" loading="lazy" onclick="openLightbox(this)">
+      </div>
+      <div class="proto-info">
+        <div class="role">Feasibility Prototype</div>
+        <h3>Can it work at all?</h3>
+        <p>Built to answer one question: <em>can a portable, fan-driven, HEPA-filtered canopy produce measurable airflow?</em></p>
+        <p>P1 used a 5-inch mixed-flow hobby fan and an H13 filter &mdash; failing the H14 specification requirement (SR3). Noise at 60 dB(A) exceeded the SR7 ceiling. The concept was validated, but critical hardware limitations were identified.</p>
+        <div class="spec-grid">
+          <div class="spec-item"><div class="val">H13</div><div class="lbl">Filter grade (below H14 target)</div></div>
+          <div class="spec-item"><div class="val">60 dB(A)</div><div class="lbl">Noise (above 53 dB(A) target)</div></div>
+          <div class="spec-item"><div class="val">PLA</div><div class="lbl">Housing material (taped)</div></div>
+          <div class="spec-item"><div class="val">Proved concept</div><div class="lbl">Outcome</div></div>
+        </div>
+      </div>
+    </div>
+    <h4 style="font-size:18px; margin-bottom:12px;">P1 CAD &amp; Assembly</h4>
+    <div class="gallery fade-in">
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/cad/p1_exploded.png" loading="lazy"><div class="caption">Exploded CAD view</div></div>
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/prototypes/p1_assembly.jpeg" loading="lazy"><div class="caption">Physical assembly</div></div>
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/prototypes/p3_hero_cut.png" loading="lazy"><div class="caption">P1 &mdash; tapered outlet section</div></div>
+    </div>
+    <h4 style="font-size:18px; margin:16px 0 12px;">P1 Test Results</h4>
+    <div class="gallery fade-in">
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/prototypes/fig1_wind_speed_heatmaps.png" loading="lazy"><div class="caption">Velocity heatmaps</div></div>
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/prototypes/fig2_wind_speed_statistics.png" loading="lazy"><div class="caption">Wind speed statistics</div></div>
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/prototypes/fig3_wind_speed_profiles.png" loading="lazy"><div class="caption">Velocity profiles</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ P2 ═══════════════════ -->
+<section id="proto-p2" style="background:var(--bg2);">
+  <div class="section-inner">
+    <span class="section-label">Prototype 2</span>
+    <h2 class="section-title fade-in">P2 &mdash; Open Cavity (Diagnostic Baseline)</h2>
+    <div class="proto-header fade-in">
+      <div class="proto-hero-img">
+        <img src="img/prototypes/p2_photo.png" alt="Prototype 2" loading="lazy" onclick="openLightbox(this)">
+      </div>
+      <div class="proto-info">
+        <div class="role">Diagnostic Baseline</div>
+        <h3>The central-plume problem</h3>
+        <p>Upgraded to the ebm-papst D3G146-HQ13-34 centrifugal blower and SPCB Bespoke H14 filter (EN 1822-4). 3D-printed PLA housing designed in Fusion 360.</p>
+        <p>The <strong>open cavity</strong> produced a strong central jet with weak stagnant edges. At 5 cm below the outlet, <span class="term" title="Coefficient of Variation: how even the airflow speed is across the outlet. Lower = more uniform; 0 would be perfect.">spatial CV</span> was <strong style="color:var(--coral);">0.92</strong> (highly non-uniform &mdash; fast in the middle, almost still at the edges). Edge particle counts at 30 cm reached <strong style="color:var(--coral);">11,500</strong> &mdash; nearly the same as untreated room air.</p>
+        <p>This central-plume failure directly motivated the P3 conditioned cavity.</p>
+        <div class="spec-grid">
+          <div class="spec-item"><div class="val">H14</div><div class="lbl">HEPA filter (EN 1822-4)</div></div>
+          <div class="spec-item"><div class="val">D3G146</div><div class="lbl">ebm-papst EC blower</div></div>
+          <div class="spec-item"><div class="val" style="color:var(--coral);">CV 0.92</div><div class="lbl">Non-uniformity at 5 cm</div></div>
+          <div class="spec-item"><div class="val">66.1 dB(A)</div><div class="lbl">Noise at 1 m</div></div>
+          <div class="spec-item"><div class="val">10.4 kg</div><div class="lbl">Total mass</div></div>
+          <div class="spec-item"><div class="val">0.14 m&sup2;</div><div class="lbl">Footprint</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- P2 CAD -->
+    <h4 style="font-size:18px; margin-bottom:12px;">P2 CAD Views</h4>
+    <div class="gallery fade-in">
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/cad/p2_cad_iso-top-right.png" loading="lazy"><div class="caption">Isometric view</div></div>
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/cad/p2_cad_front.png" loading="lazy"><div class="caption">Front view</div></div>
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/cad/p2_cad_right.png" loading="lazy"><div class="caption">Right view</div></div>
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/cad/p2_cad_top.png" loading="lazy"><div class="caption">Top view</div></div>
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/prototypes/p2_original.png" loading="lazy"><div class="caption">P2 &mdash; full assembly render (shared hardware)</div></div>
+    </div>
+
+    <!-- P2 Heatmaps ALL distances -->
+    <h4 style="font-size:18px; margin:24px 0 12px;">P2 Velocity Heatmaps &mdash; All 6 Distances</h4>
+    <div class="gallery fade-in">
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/p2_heatmaps/d05cm.png" loading="lazy"><div class="caption">d = 5 cm &mdash; strong central jet</div></div>
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/p2_heatmaps/d15cm.png" loading="lazy"><div class="caption">d = 15 cm</div></div>
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/p2_heatmaps/d30cm.png" loading="lazy"><div class="caption">d = 30 cm</div></div>
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/p2_heatmaps/d60cm.png" loading="lazy"><div class="caption">d = 60 cm</div></div>
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/p2_heatmaps/d100cm.png" loading="lazy"><div class="caption">d = 100 cm</div></div>
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/p2_heatmaps/d150cm.png" loading="lazy"><div class="caption">d = 150 cm</div></div>
+    </div>
+
+    <!-- P2 Composite panels -->
+    <h4 style="font-size:18px; margin:24px 0 12px;">P2 Composite Analysis</h4>
+    <div class="gallery fade-in">
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/p2_analysis/heatmap_6panel.png" loading="lazy"><div class="caption">6-panel heatmap composite</div></div>
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/p2_analysis/heatmap_4panel.png" loading="lazy"><div class="caption">4-panel heatmap (near field)</div></div>
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/p2_analysis/profiles_6panel.png" loading="lazy"><div class="caption">Velocity profiles (6-panel)</div></div>
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/p2_analysis/histogram_6panel.png" loading="lazy"><div class="caption">Velocity distribution histograms</div></div>
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/p2_analysis/active_6panel.png" loading="lazy"><div class="caption">Active regions (&ge;0.3 m/s)</div></div>
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/p2_analysis/turbulence_6panel.png" loading="lazy"><div class="caption">Turbulence intensity</div></div>
+    </div>
+
+    <!-- P2 Per-distance details (collapsible) -->
+    <div class="collapsible-header" onclick="toggleCollapse(this)">
+      <span class="arrow">&#9654;</span> P2 Per-Distance Detailed Plots (profiles, histograms, active regions, turbulence)
+    </div>
+    <div class="collapsible-body">
+      <h4 style="font-size:15px; margin:12px 0 8px; color:var(--teal);">d = 5 cm</h4>
+      <div class="gallery">
+        <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/p2_analysis/d05cm_profiles.png" loading="lazy"><div class="caption">Profiles</div></div>
+        <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/p2_analysis/d05cm_histogram.png" loading="lazy"><div class="caption">Histogram</div></div>
+        <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/p2_analysis/d05cm_active.png" loading="lazy"><div class="caption">Active region</div></div>
+        <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/p2_analysis/d05cm_turbulence.png" loading="lazy"><div class="caption">Turbulence</div></div>
+      </div>
+      <h4 style="font-size:15px; margin:12px 0 8px; color:var(--teal);">d = 15 cm</h4>
+      <div class="gallery">
+        <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/p2_analysis/d15cm_profiles.png" loading="lazy"><div class="caption">Profiles</div></div>
+        <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/p2_analysis/d15cm_histogram.png" loading="lazy"><div class="caption">Histogram</div></div>
+        <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/p2_analysis/d15cm_active.png" loading="lazy"><div class="caption">Active region</div></div>
+        <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/p2_analysis/d15cm_turbulence.png" loading="lazy"><div class="caption">Turbulence</div></div>
+      </div>
+      <h4 style="font-size:15px; margin:12px 0 8px; color:var(--teal);">d = 30 cm</h4>
+      <div class="gallery">
+        <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/p2_analysis/d30cm_profiles.png" loading="lazy"><div class="caption">Profiles</div></div>
+        <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/p2_analysis/d30cm_histogram.png" loading="lazy"><div class="caption">Histogram</div></div>
+        <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/p2_analysis/d30cm_active.png" loading="lazy"><div class="caption">Active region</div></div>
+        <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/p2_analysis/d30cm_turbulence.png" loading="lazy"><div class="caption">Turbulence</div></div>
+      </div>
+      <h4 style="font-size:15px; margin:12px 0 8px; color:var(--teal);">d = 60 cm</h4>
+      <div class="gallery">
+        <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/p2_analysis/d60cm_profiles.png" loading="lazy"><div class="caption">Profiles</div></div>
+        <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/p2_analysis/d60cm_histogram.png" loading="lazy"><div class="caption">Histogram</div></div>
+        <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/p2_analysis/d60cm_active.png" loading="lazy"><div class="caption">Active region</div></div>
+        <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/p2_analysis/d60cm_turbulence.png" loading="lazy"><div class="caption">Turbulence</div></div>
+      </div>
+      <h4 style="font-size:15px; margin:12px 0 8px; color:var(--teal);">d = 100 cm</h4>
+      <div class="gallery">
+        <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/p2_analysis/d100cm_profiles.png" loading="lazy"><div class="caption">Profiles</div></div>
+        <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/p2_analysis/d100cm_histogram.png" loading="lazy"><div class="caption">Histogram</div></div>
+        <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/p2_analysis/d100cm_active.png" loading="lazy"><div class="caption">Active region</div></div>
+        <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/p2_analysis/d100cm_turbulence.png" loading="lazy"><div class="caption">Turbulence</div></div>
+      </div>
+      <h4 style="font-size:15px; margin:12px 0 8px; color:var(--teal);">d = 150 cm</h4>
+      <div class="gallery">
+        <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/p2_analysis/d150cm_profiles.png" loading="lazy"><div class="caption">Profiles</div></div>
+        <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/p2_analysis/d150cm_histogram.png" loading="lazy"><div class="caption">Histogram</div></div>
+        <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/p2_analysis/d150cm_active.png" loading="lazy"><div class="caption">Active region</div></div>
+        <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/p2_analysis/d150cm_turbulence.png" loading="lazy"><div class="caption">Turbulence</div></div>
+      </div>
+    </div>
+
+    <!-- P2 Cross-distance analysis -->
+    <h4 style="font-size:18px; margin:24px 0 12px;">P2 Cross-Distance Analysis</h4>
+    <div class="gallery fade-in">
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/p2_analysis/centerline_decay.png" loading="lazy"><div class="caption">Centerline velocity decay</div></div>
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/p2_analysis/cv_vs_distance.png" loading="lazy"><div class="caption">CV vs distance</div></div>
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/p2_analysis/peak_mean_min.png" loading="lazy"><div class="caption">Peak / mean / min vs distance</div></div>
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/p2_analysis/jet_width.png" loading="lazy"><div class="caption">Effective jet width</div></div>
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/p2_analysis/protected_zone.png" loading="lazy"><div class="caption">Protected-zone fraction</div></div>
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/p2_analysis/turbulence_decay.png" loading="lazy"><div class="caption">Turbulence decay</div></div>
+    </div>
+
+    <!-- P2 Noise -->
+    <h4 style="font-size:18px; margin:24px 0 12px;">P2 Noise Measurements</h4>
+    <div class="gallery fade-in">
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/noise/p2_noise_vs_distance.png" loading="lazy"><div class="caption">SPL vs distance</div></div>
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/noise/p2_noise_decay_loglog.png" loading="lazy"><div class="caption">Noise decay (log-log)</div></div>
+    </div>
+
+    <!-- P2 Particles -->
+    <h4 style="font-size:18px; margin:24px 0 12px;">P2 Particle Count Analysis</h4>
+    <div class="gallery fade-in">
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/particles/p2_concentration.png" loading="lazy"><div class="caption">Concentration vs distance</div></div>
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/particles/p2_reduction.png" loading="lazy"><div class="caption">Reduction efficiency</div></div>
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/particles/p2_iso_class.png" loading="lazy"><div class="caption">ISO 14644-1 class matrix</div></div>
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/particles/p2_center_edge.png" loading="lazy"><div class="caption">Centre vs edge particle counts</div></div>
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/particles/p2_envelope.png" loading="lazy"><div class="caption">Protective envelope</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ P3 ═══════════════════ -->
+<section id="proto-p3">
+  <div class="section-inner">
+    <span class="section-label">Prototype 3 &mdash; Final</span>
+    <h2 class="section-title fade-in">P3 &mdash; Conditioned Cavity</h2>
+    <div class="proto-header fade-in">
+      <div class="proto-hero-img">
+        <img src="img/prototypes/p3_device_labeled.png" alt="P3 labeled" loading="lazy" onclick="openLightbox(this)">
+      </div>
+      <div class="proto-info">
+        <div class="role">Conditioned Cavity &mdash; Final Prototype</div>
+        <h3>Redistribution, not addition</h3>
+        <p>Same fan, same H14 filter, same outlet. The only change: a <strong>two-stage flow conditioner</strong> inside the cavity. Spatial CV dropped from 0.92 to <strong style="color:var(--teal);">0.07</strong> &mdash; a 13&times; improvement.</p>
+        <p>Edge particles at 30 cm: 11,500 (P2) to <strong style="color:var(--teal);">&sim;8</strong> (P3). <span class="term" title="Protected zone: the area where downward airflow stays at least 0.3 m/s — fast enough to hold back dirtier room air.">Protected-zone</span> coverage: 100% at all near-field distances &mdash; the clean sheet now reaches the edges, not just the centre.</p>
+        <div class="spec-grid">
+          <div class="spec-item"><div class="val">CV 0.07</div><div class="lbl">Spatial uniformity at 5 cm</div></div>
+          <div class="spec-item"><div class="val">100%</div><div class="lbl">Protected-zone coverage</div></div>
+          <div class="spec-item"><div class="val">10.4 kg</div><div class="lbl">Total mass</div></div>
+          <div class="spec-item"><div class="val">0.14 m&sup2;</div><div class="lbl">Footprint</div></div>
+          <div class="spec-item"><div class="val">&beta; = 12.4%</div><div class="lbl">Baffle open-area ratio</div></div>
+          <div class="spec-item"><div class="val">~64 dB(A)</div><div class="lbl">Noise at 1 m</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- P3 Photos -->
+    <h4 style="font-size:18px; margin-bottom:12px;">P3 Photos</h4>
+    <div class="gallery fade-in">
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/prototypes/p3_photo.png" loading="lazy"><div class="caption">P3 device &mdash; front view</div></div>
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/prototypes/p3_assembly.jpeg" loading="lazy"><div class="caption">P3 assembly in laboratory</div></div>
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/prototypes/p3_noise_test.jpeg" loading="lazy"><div class="caption">Noise measurement setup</div></div>
+    </div>
+
+    <!-- P3 CAD -->
+    <h4 style="font-size:18px; margin:24px 0 12px;">P3 CAD &amp; Internal Architecture</h4>
+    <div class="gallery fade-in">
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/cad/p3_how_it_works.png" loading="lazy"><div class="caption">Cross-section: two-stage flow conditioner</div></div>
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/cad/p3_cross_section.png" loading="lazy"><div class="caption">CAD cross-section</div></div>
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/cad/p3_exploded_hd.png" loading="lazy"><div class="caption">Exploded assembly</div></div>
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/cad/p3_section_cut_hd.png" loading="lazy"><div class="caption">Section cut</div></div>
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/cad/p3_cutaway_hd.png" loading="lazy"><div class="caption">Cutaway view</div></div>
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/cad/p3_cad_front.png" loading="lazy"><div class="caption">Front elevation</div></div>
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/cad/p3_cad_baffle.png" loading="lazy"><div class="caption">Perforated baffle plate</div></div>
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/cad/p3_cad_exploded.png" loading="lazy"><div class="caption">CAD exploded view</div></div>
+    </div>
+
+    <!-- P3 Heatmaps -->
+    <h4 style="font-size:18px; margin:24px 0 12px;">P3 Velocity Heatmaps</h4>
+    <div class="gallery fade-in">
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/p3_heatmaps/d05cm.png" loading="lazy"><div class="caption">d = 5 cm &mdash; uniform distribution</div></div>
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/p3_heatmaps/d15cm.png" loading="lazy"><div class="caption">d = 15 cm</div></div>
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/p3_heatmaps/d30cm.png" loading="lazy"><div class="caption">d = 30 cm</div></div>
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/p3_heatmaps/d999cm.png" loading="lazy"><div class="caption">Ambient reference</div></div>
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/p3_analysis/heatmap_6panel.png" loading="lazy"><div class="caption">6-panel composite</div></div>
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/p3_analysis/heatmap_near_field.png" loading="lazy"><div class="caption">Near-field composite (5, 15, 30 cm)</div></div>
+    </div>
+
+    <!-- P3 per-distance (collapsible) -->
+    <div class="collapsible-header" onclick="toggleCollapse(this)">
+      <span class="arrow">&#9654;</span> P3 Per-Distance Detailed Plots (d=5, 15, 30 cm)
+    </div>
+    <div class="collapsible-body">
+      <h4 style="font-size:15px; margin:12px 0 8px; color:var(--teal);">d = 5 cm</h4>
+      <div class="gallery">
+        <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/p3_analysis/d05cm_profiles.png" loading="lazy"><div class="caption">Profiles</div></div>
+        <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/p3_analysis/d05cm_histogram.png" loading="lazy"><div class="caption">Histogram</div></div>
+        <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/p3_analysis/d05cm_active.png" loading="lazy"><div class="caption">Active region</div></div>
+        <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/p3_analysis/d05cm_turbulence.png" loading="lazy"><div class="caption">Turbulence</div></div>
+      </div>
+      <h4 style="font-size:15px; margin:12px 0 8px; color:var(--teal);">d = 15 cm</h4>
+      <div class="gallery">
+        <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/p3_analysis/d15cm_profiles.png" loading="lazy"><div class="caption">Profiles</div></div>
+        <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/p3_analysis/d15cm_histogram.png" loading="lazy"><div class="caption">Histogram</div></div>
+        <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/p3_analysis/d15cm_active.png" loading="lazy"><div class="caption">Active region</div></div>
+        <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/p3_analysis/d15cm_turbulence.png" loading="lazy"><div class="caption">Turbulence</div></div>
+      </div>
+      <h4 style="font-size:15px; margin:12px 0 8px; color:var(--teal);">d = 30 cm</h4>
+      <div class="gallery">
+        <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/p3_analysis/d30cm_profiles.png" loading="lazy"><div class="caption">Profiles</div></div>
+        <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/p3_analysis/d30cm_histogram.png" loading="lazy"><div class="caption">Histogram</div></div>
+        <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/p3_analysis/d30cm_active.png" loading="lazy"><div class="caption">Active region</div></div>
+        <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/p3_analysis/d30cm_turbulence.png" loading="lazy"><div class="caption">Turbulence</div></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════ BUILD EVIDENCE ═══════════════════ -->
+<section id="build" style="background:var(--bg2);">
+  <div class="section-inner">
+    <span class="section-label">As-Built Hardware</span>
+    <h2 class="section-title fade-in">Build &amp; Test Evidence</h2>
+    <p class="section-desc fade-in">Footage and photographs of the finished P3 hardware &mdash; the fastening, filter seating, blower coupling, and the calibrated instruments behind every measurement on this page.</p>
+    <div class="build-layout fade-in">
+      <div class="build-video">
+        <video src="media/p3_device_pan.mp4" poster="media/p3_device_pan_poster.jpg" controls autoplay muted loop playsinline preload="auto"></video>
+        <div class="vcap">P3 &mdash; assembled device, full pan: filter face &rarr; bolted housing &rarr; centrifugal blower</div>
+      </div>
+      <ul class="evidence-list">
+        <li><span class="chk">&#9654;</span><div><strong>H14 filter face &amp; sealed housing</strong><span>Pleated H14 media seated in the 3D-printed front frame; bolted side panels clamp the filter and close the cavity.</span></div></li>
+        <li><span class="chk">&#9654;</span><div><strong>Bolted panel seams</strong><span>Through-bolted joints along every edge &mdash; the fastening that holds the housing rigid and limits edge leakage.</span></div></li>
+        <li><span class="chk">&#9654;</span><div><strong>Blower coupling</strong><span>ebm-papst centrifugal blower joined to the housing through a 90&deg; duct; impeller and wiring visible.</span></div></li>
+        <li><span class="chk">&#9654;</span><div><strong>Tool-accessible filter (SR8)</strong><span>The front frame unbolts with hand tools so the H14 cartridge can be replaced in the field.</span></div></li>
+        <li><span class="chk">&#9654;</span><div><strong>Calibrated instruments</strong><span>Every velocity, particle and noise figure traces to the testo&nbsp;405i, Fluke&nbsp;985 and Extech&nbsp;407732 shown below.</span></div></li>
+      </ul>
+    </div>
+    <h4 style="font-size:18px; margin:28px 0 12px;">Build &amp; Instrumentation Photos</h4>
+    <div class="gallery fade-in">
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/build/p3_filter_face.jpg" loading="lazy"><div class="caption">P3 &mdash; H14 filter face &amp; bolted housing</div></div>
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/build/p3_blower_side.jpg" loading="lazy"><div class="caption">P3 &mdash; blower coupling (side profile)</div></div>
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/build/p3_bolted_seams.jpg" loading="lazy"><div class="caption">P3 &mdash; bolted panel seams (top view)</div></div>
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/build/p2_device_outlet.jpg" loading="lazy"><div class="caption">P2 &mdash; honeycomb outlet &amp; shared blower</div></div>
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/build/p2_instruments.jpg" loading="lazy"><div class="caption">Test instruments &mdash; sound meter, anemometer, particle counter</div></div>
+    </div>
+
+    <h4 style="font-size:18px; margin:32px 0 12px;">Assembly Session &mdash; Timelapse</h4>
+    <div class="build-clip fade-in">
+      <video src="media/p2_build_timelapse.mp4" poster="media/p2_build_timelapse_poster.jpg" controls autoplay muted loop playsinline preload="metadata"></video>
+      <div class="vcap">Hand-assembly of the housing, blower and ducting on the bench &mdash; sped up ~24&times;.</div>
+    </div>
+
+    <h4 style="font-size:18px; margin:32px 0 6px;">Interactive 3D Models &mdash; the printed parts</h4>
+    <p class="sub-desc" style="margin-bottom:16px;">The actual STL files printed for P3. Drag to rotate, scroll to zoom &mdash; including the two-stage flow conditioner that is the project&rsquo;s key contribution.</p>
+    <div class="stl-viewer fade-in">
+      <div class="stl-stage">
+        <div id="stlCanvasWrap">
+          <canvas id="stlCanvas"></canvas>
+          <div id="stlLoading" class="stl-loading">Drag to rotate &middot; scroll to zoom</div>
+        </div>
+        <div class="stl-side">
+          <div class="stl-parts" id="stlParts"></div>
+          <div class="stl-meta">
+            <div class="stl-dl"><a id="stlDownload" href="models/p3_perforated_baffle.stl" download>&#8595; Download this STL</a></div>
+            <p class="stl-hint">All 7 parts are downloadable. Models are the as-printed P3 geometry (Fusion 360 &rarr; STL).</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ INNOVATION ═══════════════════ -->
+<section id="innovation">
+  <div class="section-inner">
+    <span class="section-label">The Key Contribution</span>
+    <h2 class="section-title fade-in">Two-Stage In-Cavity Flow Conditioner</h2>
+    <p class="section-desc fade-in">Same fan, same filter, same outlet. The only change: what happens inside the cavity before air reaches the HEPA face.</p>
+    <div class="innovation-layout fade-in">
+      <div class="innovation-img">
+        <img src="img/cad/p3_how_it_works.png" alt="How it works" onclick="openLightbox(this)">
+      </div>
+      <div>
+        <div class="stage-card" style="border-left-color:var(--coral);">
+          <h4 style="color:var(--coral);">Stage 1 &mdash; Solid Impingement Plate</h4>
+          <p>140 &times; 140 mm, 175 mm from outlet. <strong>Breaks the concentrated axial fan jet</strong> and deflects flow radially, distributing momentum across the cavity.</p>
+        </div>
+        <div class="stage-card">
+          <h4 style="color:var(--teal);">Stage 2 &mdash; Perforated Baffle Plate</h4>
+          <p>240 &times; 240 mm, 3 mm thick. <strong>365 holes</strong>, 5 mm diameter. &beta; = 12.4%. 135 mm from outlet. Creates uniform pressure drop across the HEPA face.</p>
+          <p style="margin-top:8px;">&Delta;P<sub>pp</sub> &asymp; 1&ndash;3 Pa on a &sim;60 Pa baseline. Added mass: <strong>0.05 kg</strong>.</p>
+        </div>
+        <div class="stage-card" style="border-left-color:var(--purple);">
+          <h4 style="color:var(--purple-light);">The Result</h4>
+          <p>P2&rsquo;s fast 2.51 m/s jet over the central &sim;60% becomes a calm 1.71 m/s spread across 100% of the outlet. <strong>Momentum redistributed, not added</strong> &mdash; same total airflow, just spread evenly instead of piled into the middle.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ RESULTS ═══════════════════ -->
+<section id="results" style="background:var(--bg2);">
+  <div class="section-inner">
+    <span class="section-label">Measured Performance</span>
+    <h2 class="section-title fade-in">Key Results</h2>
+    <p class="section-desc fade-in">All from physical measurements. Velocity: testo 405i (8&times;8 grid). Particles: Fluke 985. Noise: Extech 407732.</p>
+
+    <div class="results-hero fade-in">
+      <div class="result-card"><div class="big">13&times;</div><h4>More Uniform Outlet</h4><p>CV: 0.92 &rarr; 0.07 at d=5 cm</p></div>
+      <div class="result-card"><div class="big">&gt;1000&times;</div><h4>Cleaner Edges</h4><p>11,500 &rarr; ~8 at d=30 cm edge</p></div>
+      <div class="result-card"><div class="big">100%</div><h4>Protected Zone</h4><p>&ge;0.3 m/s at d=5, 15, 30 cm</p></div>
+      <div class="result-card"><div class="big coral-grad">5/8</div><h4>Requirements Met</h4><p>P3: 5 met, 1 partial, 2 unmet &mdash; the two gaps share one fix</p></div>
+    </div>
+
+    <h3 style="font-size:20px; margin-bottom:12px;">Uniformity Data (CV by Distance)</h3>
+    <div class="table-scroll wide fade-in">
+    <table class="data-table">
+      <thead><tr><th>Distance</th><th>P2 CV</th><th>P3 CV</th><th>Reduction</th><th>P2 Protected</th><th>P3 Protected</th></tr></thead>
+      <tbody>
+        <tr><td>5 cm</td><td>0.92</td><td class="highlight">0.07</td><td class="highlight">13.1&times;</td><td>58%</td><td class="highlight">100%</td></tr>
+        <tr><td>15 cm</td><td>0.56</td><td class="highlight">0.09</td><td class="highlight">6.2&times;</td><td>78%</td><td class="highlight">100%</td></tr>
+        <tr><td>30 cm</td><td>0.51</td><td class="highlight">0.11</td><td class="highlight">4.6&times;</td><td>92%</td><td class="highlight">100%</td></tr>
+        <tr><td class="dim">60 cm</td><td class="dim">0.38</td><td class="dim">0.25</td><td class="dim">1.5&times;</td><td class="dim">94%</td><td class="dim">100%</td></tr>
+        <tr><td class="dim">100 cm</td><td class="dim">0.35</td><td class="dim">0.20</td><td class="dim">1.8&times;</td><td class="dim">100%</td><td class="dim">97%</td></tr>
+        <tr><td class="dim">150 cm</td><td class="dim">0.31</td><td class="dim">0.21</td><td class="dim">1.5&times;</td><td class="dim">100%</td><td class="dim">89%</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p style="font-size:12px; color:var(--text-dim); margin-bottom:32px;">Near-field (d&le;30 cm) primary evidence; far-field (dimmed) supporting trend. SR4 target: CV&lt;0.25.</p>
+
+    <div class="grid-2 fade-in" style="margin-bottom:32px;">
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/comparison/fig_beforeafter.png" loading="lazy"><div class="caption">Outlet velocity: P2 vs P3</div></div>
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/comparison/fig_cv_distance.png" loading="lazy"><div class="caption">CV vs distance</div></div>
+    </div>
+
+    <h3 style="font-size:20px; margin-bottom:12px;">SR1&ndash;SR8 Verification Matrix</h3>
+    <div class="table-scroll wide fade-in">
+    <table class="sr-matrix">
+      <thead><tr><th>SR</th><th>Requirement</th><th>P1</th><th>P2</th><th>P3</th></tr></thead>
+      <tbody>
+        <tr><td>SR1</td><td>Outlet mean 0.3&ndash;0.5 m/s at d=30 cm</td><td class="sr-fail">&times;</td><td class="sr-fail">&times;</td><td class="sr-fail">&times;</td></tr>
+        <tr><td>SR2</td><td>&asymp; ISO Class 5 at centre, d&le;15 cm</td><td class="sr-partial">&#9684;</td><td class="sr-partial">&#9684;</td><td class="sr-partial">&#9684;</td></tr>
+        <tr><td>SR3</td><td>H14 installed (EN 1822-4)</td><td class="sr-fail">&times;</td><td class="sr-met">&check;</td><td class="sr-met">&check;</td></tr>
+        <tr><td>SR4</td><td>Spatial CV &lt; 0.25</td><td class="sr-fail">&times;</td><td class="sr-fail">&times;</td><td class="sr-met">&check;</td></tr>
+        <tr><td>SR5</td><td>Footprint &le; 0.5 m&sup2;</td><td class="sr-met">&check;</td><td class="sr-met">&check;</td><td class="sr-met">&check;</td></tr>
+        <tr><td>SR6</td><td>Mass &le; 15 kg</td><td class="sr-met">&check;</td><td class="sr-met">&check;</td><td class="sr-met">&check;</td></tr>
+        <tr><td>SR7</td><td>SPL &le; 53 dB(A) at 1 m</td><td class="sr-fail">&times;</td><td class="sr-fail">&times;</td><td class="sr-fail">&times;</td></tr>
+        <tr><td>SR8</td><td>Filter accessible, hand tools</td><td class="sr-met">&check;</td><td class="sr-met">&check;</td><td class="sr-met">&check;</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p style="font-size:13px; color:var(--text-dim);">P3: 5 met, 1 partial, 2 not met. SR1+SR7 share one root cause &mdash; fix: higher &beta; (18&ndash;25%) + 30&ndash;40% slower fan.</p>
+  </div>
+</section>
+
+<!-- ═══════════════════ COMPARISON ═══════════════════ -->
+<section id="comparison">
+  <div class="section-inner">
+    <span class="section-label">Head-to-Head</span>
+    <h2 class="section-title fade-in">P2 vs P3 Comparison</h2>
+    <p class="section-desc fade-in">Same fan, same filter, same ducting, same outlet. The only variable: in-cavity flow conditioning.</p>
+
+    <h4 style="font-size:18px; margin-bottom:12px;">Heatmap Comparison</h4>
+    <div class="gallery fade-in">
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/comparison/heatmap_2x3.png" loading="lazy"><div class="caption">Near-field 2&times;3 grid</div></div>
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/comparison/heatmap_2x6.png" loading="lazy"><div class="caption">Full 2&times;6 grid (all distances)</div></div>
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/comparison/report_heatmap_2x3.png" loading="lazy"><div class="caption">Report figure</div></div>
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/comparison/fig_beforeafter.png" loading="lazy"><div class="caption">Before/after poster figure</div></div>
+    </div>
+
+    <h4 style="font-size:18px; margin:24px 0 12px;">Uniformity &amp; Velocity</h4>
+    <div class="gallery fade-in">
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/comparison/cv_compare.png" loading="lazy"><div class="caption">CV comparison</div></div>
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/comparison/mean_compare.png" loading="lazy"><div class="caption">Mean velocity</div></div>
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/comparison/range_compare.png" loading="lazy"><div class="caption">Velocity range</div></div>
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/comparison/protected_compare.png" loading="lazy"><div class="caption">Protected-zone fraction</div></div>
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/comparison/report_cv.png" loading="lazy"><div class="caption">Report: CV comparison</div></div>
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/comparison/report_centerline.png" loading="lazy"><div class="caption">Report: centerline decay</div></div>
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/comparison/report_protected.png" loading="lazy"><div class="caption">Report: protected zone</div></div>
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/comparison/report_mean.png" loading="lazy"><div class="caption">Report: mean velocity</div></div>
+    </div>
+
+    <h4 style="font-size:18px; margin:24px 0 12px;">Noise &amp; Particles</h4>
+    <div class="gallery fade-in">
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/comparison/noise_compare.png" loading="lazy"><div class="caption">Acoustic comparison</div></div>
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/comparison/report_noise.png" loading="lazy"><div class="caption">Report: noise</div></div>
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/comparison/particles_compare.png" loading="lazy"><div class="caption">Particle comparison</div></div>
+      <div class="gallery-item" onclick="openLightbox(this.querySelector('img'))"><img src="img/comparison/fig13_acoustic.png" loading="lazy"><div class="caption">Presentation: acoustic</div></div>
+    </div>
+
+    <div style="margin-top:24px; padding:20px; background:var(--bg3); border-radius:12px; border:1px solid var(--border);">
+      <h4 style="margin-bottom:8px;">Cleanliness (Fluke 985, &ge;0.3 &micro;m)</h4>
+      <table class="data-table" style="margin:12px 0 0;">
+        <thead><tr><th>Location</th><th>P2</th><th>P3</th></tr></thead>
+        <tbody>
+          <tr><td>d=5 cm, centre</td><td>6</td><td class="highlight">0</td></tr>
+          <tr><td>d=5 cm, edge mean</td><td>62</td><td class="highlight">~3</td></tr>
+          <tr><td>d=15 cm, centre</td><td>26</td><td class="highlight">0</td></tr>
+          <tr><td>d=30 cm, edge</td><td style="color:var(--coral); font-weight:700;">11,500</td><td class="highlight">~8</td></tr>
+          <tr><td>Room ambient</td><td colspan="2" style="color:var(--text-dim);">27,113</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ KNOWN LIMITATIONS ═══════════════════ -->
+<section id="limitations" style="background:var(--bg2);">
+  <div class="section-inner">
+    <span class="section-label">Honest Assessment</span>
+    <h2 class="section-title fade-in">Known Limitations</h2>
+    <p class="section-desc fade-in">P3 met 5 of 8 success requirements. Three remain open &mdash; stated plainly here, with their shared root cause and the validation still needed. This is a research prototype, not a certified device.</p>
+    <div class="limit-grid fade-in">
+      <div class="limit-card">
+        <div class="tag">SR1 &mdash; Not met</div>
+        <h4>Outlet velocity too high</h4>
+        <div class="limit-row"><span class="k">Target (at 30 cm)</span><span class="target">0.3&ndash;0.5 m/s</span></div>
+        <div class="limit-row"><span class="k">Measured (P3)</span><span class="measured">&asymp; 0.98 m/s</span></div>
+        <p style="font-size:13px; color:var(--text-dim); margin-top:12px;">Uniform across the field, but roughly double the target speed &mdash; the fan is over-driven for the current baffle.</p>
+      </div>
+      <div class="limit-card">
+        <div class="tag">SR7 &mdash; Not met</div>
+        <h4>Noise above ceiling</h4>
+        <div class="limit-row"><span class="k">Target (at 1 m)</span><span class="target">&le; 53 dB(A)</span></div>
+        <div class="limit-row"><span class="k">Measured (P3)</span><span class="measured">&asymp; 64 dB(A)</span></div>
+        <p style="font-size:13px; color:var(--text-dim); margin-top:12px;">Driven by the same over-speed fan plus flow noise through the baffle &mdash; not a separate problem.</p>
+      </div>
+      <div class="limit-card partial">
+        <div class="tag">SR2 &mdash; Partial</div>
+        <h4>Cleanliness claim unproven</h4>
+        <div class="limit-row"><span class="k">Evidence</span><span class="measured">1&times; 1-min sample</span></div>
+        <div class="limit-row"><span class="k">Needed</span><span class="target">&ge;3 repeats/point</span></div>
+        <p style="font-size:13px; color:var(--text-dim); margin-top:12px;">Particle counts are encouraging (&sim;8 vs 27,113 ambient), but single samples can&rsquo;t support a formal ISO Class 5 claim.</p>
+      </div>
+    </div>
+    <div class="fix-note fade-in">
+      <h4>One root cause, one path to close the gaps</h4>
+      <p><strong>SR1 and SR7 are the same problem.</strong> Both come from running the fan harder than the design needs. The fix is to raise the perforated baffle&rsquo;s open-area ratio &beta; from 12.4% to <strong>~18&ndash;25%</strong> and slow the fan by <strong>30&ndash;40%</strong>. That drops the 30 cm velocity into the 0.3&ndash;0.5 m/s band and cuts the noise, while the two-stage conditioner keeps the uniformity gain that P3 already proved.</p>
+      <p><strong>Next validation (P3.1).</strong> Re-run the 8&times;8 velocity grid at 30 cm and the 1 m sound level at the lower fan speed; repeat particle counts at the centre and four edges across 5/15/30 cm with &ge;3 samples per point and ambient logged each time. This directly retests the two open requirements without redesigning the device.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ SPECIFICATIONS ═══════════════════ -->
+<section id="specifications">
+  <div class="section-inner">
+    <span class="section-label">Technical Details</span>
+    <h2 class="section-title fade-in">Hardware &amp; Materials</h2>
+    <p class="section-desc fade-in">All components student-designed in Fusion 360. Audited project spend: &pound;1,901.81.</p>
+    <div class="specs-grid fade-in">
+      <div class="spec-card">
+        <div class="icon-box" style="background:rgba(0,166,181,0.15); color:var(--teal);">&#9881;</div>
+        <h4>Centrifugal Fan</h4>
+        <p><strong>ebm-papst D3G146-HQ13-34</strong><br>EC centrifugal blower<br>Mass: 3.9 kg<br>Cost: &pound;369.60</p>
+      </div>
+      <div class="spec-card">
+        <div class="icon-box" style="background:rgba(80,7,120,0.15); color:var(--purple-light);">&#9632;</div>
+        <h4>HEPA Filter</h4>
+        <p><strong>SPCB Bespoke H14</strong><br>EN 1822-4, 99.995% at MPPS<br>110 mm depth, 3.0 kg<br>Cost: &pound;323.96</p>
+      </div>
+      <div class="spec-card">
+        <div class="icon-box" style="background:rgba(232,84,63,0.15); color:var(--coral);">&#9650;</div>
+        <h4>Housing</h4>
+        <p><strong>3D-printed PLA</strong><br>Designed in Fusion 360<br>Mass: 3.5 kg<br>Bio-based thermoplastic</p>
+      </div>
+      <div class="spec-card">
+        <div class="icon-box" style="background:rgba(0,166,181,0.15); color:var(--teal);">&#9670;</div>
+        <h4>Perforated Baffle</h4>
+        <p>240&times;240&times;3 mm<br><strong>365 holes, 5 mm &oslash;</strong><br>&beta; = 12.4%<br>Added mass: 0.05 kg</p>
+      </div>
+      <div class="spec-card">
+        <div class="icon-box" style="background:rgba(224,160,48,0.15); color:var(--amber);">&#9673;</div>
+        <h4>Outlet</h4>
+        <p><strong>203 &times; 203 mm</strong><br>Hex honeycomb diffuser<br>Footprint: 0.14 m&sup2;</p>
+      </div>
+      <div class="spec-card">
+        <div class="icon-box" style="background:rgba(0,166,181,0.15); color:var(--teal);">&#9635;</div>
+        <h4>System Total</h4>
+        <p><strong>10.4 kg</strong><br>Single-person portable<br>Tool-free filter access<br>&pound;1,901.81 total</p>
+      </div>
+    </div>
+    <h3 style="font-size:20px; margin:48px 0 16px;">Instruments (all loaned by Prof. Eames)</h3>
+    <div class="specs-grid fade-in">
+      <div class="spec-card"><h4 style="color:var(--teal);">testo 405i</h4><p>Hot-wire anemometer<br>8&times;8 grid, 6 distances</p></div>
+      <div class="spec-card"><h4 style="color:var(--teal);">Fluke 985</h4><p>Particle counter (&ge;0.3 &micro;m)<br>2.83 L sample volume</p></div>
+      <div class="spec-card"><h4 style="color:var(--teal);">Extech 407732</h4><p>Sound-level meter<br>dB(A), 5&ndash;150 cm range</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ HANDOVER ═══════════════════ -->
+<section id="handover" style="background:var(--bg2);">
+  <div class="section-inner">
+    <span class="section-label">For the Next Team / Assessor</span>
+    <h2 class="section-title fade-in">Handover Package</h2>
+    <p class="section-desc fade-in">Everything needed to verify, rebuild, or continue the project. Items marked <span style="color:var(--green); font-weight:700;">Available</span> are linked here; the rest are in the MECH0073 supplementary submission.</p>
+    <div class="handover-grid fade-in">
+      <div class="handover-item">
+        <div class="hicon">&#128209;</div>
+        <div><h4>Final Design Report</h4><p>40-page report: PDS, SR1&ndash;SR8 verification, uncertainty, CFD cross-validation.</p><span class="status supp">In supplementary submission</span></div>
+      </div>
+      <div class="handover-item">
+        <div class="hicon">&#128196;</div>
+        <div><h4>Project Poster</h4><p>Summer Session 2026 exhibition poster.</p><span class="status inc"><a href="img/poster/poster_final.jpg" target="_blank" rel="noopener">Available &mdash; view</a></span></div>
+      </div>
+      <div class="handover-item">
+        <div class="hicon">&#129534;</div>
+        <div><h4>Bill of Materials</h4><p>Full component list, suppliers and audited spend (&pound;1,901.81).</p><span class="status inc"><a href="downloads/MECH0073_Group22_BoM.xlsx" download>Available &mdash; download .xlsx</a></span></div>
+      </div>
+      <div class="handover-item">
+        <div class="hicon">&#9888;</div>
+        <div><h4>Risk Assessment</h4><p>Hazards, mitigations and sign-off for build and testing.</p><span class="status inc"><a href="downloads/MECH0073_Group22_RiskAssessment.pdf" target="_blank" rel="noopener">Available &mdash; open PDF</a></span></div>
+      </div>
+      <div class="handover-item">
+        <div class="hicon">&#9989;</div>
+        <div><h4>SR1&ndash;SR8 Verification</h4><p>Pass / partial / fail matrix for all three prototypes.</p><span class="status inc"><a href="#results">Available &mdash; on this page</a></span></div>
+      </div>
+      <div class="handover-item">
+        <div class="hicon">&#128247;</div>
+        <div><h4>Build &amp; Test Evidence</h4><p>As-built photos, device pan, and the calibrated instrument set.</p><span class="status inc"><a href="#build">Available &mdash; on this page</a></span></div>
+      </div>
+      <div class="handover-item">
+        <div class="hicon">&#128295;</div>
+        <div><h4>CAD &amp; STL Models</h4><p>All 7 P3 parts as STL (rotate live or download), plus the P2 Fusion 360 source.</p><span class="status inc"><a href="#build">P3 3D viewer</a> &middot; <a href="downloads/MECH0073_Group22_P2_Fusion360.f3d" download>P2 .f3d</a></span></div>
+      </div>
+      <div class="handover-item">
+        <div class="hicon">&#128202;</div>
+        <div><h4>Raw Data &amp; Scripts</h4><p>Anemometer / particle / noise logs and the Python analysis pipeline.</p><span class="status supp">In supplementary submission</span></div>
+      </div>
+      <div class="handover-item">
+        <div class="hicon">&#128221;</div>
+        <div><h4>Data-Collection Tool</h4><p>The custom web app used to log velocity / particle / noise on the measurement grid, with CSV &amp; JSON export.</p><span class="status inc"><a href="tools/data_collector.html" target="_blank" rel="noopener">Available &mdash; open tool</a></span></div>
+      </div>
+      <div class="handover-item">
+        <div class="hicon">&#9851;</div>
+        <div><h4>Maintenance &amp; End-of-Life</h4><p>Filter-change steps, HEPA disposal and material recycling plan.</p><span class="status supp">Planned for handover</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ POSTER ═══════════════════ -->
+<section id="poster">
+  <div class="section-inner" style="text-align:center;">
+    <span class="section-label">Exhibition</span>
+    <h2 class="section-title fade-in">Project Poster</h2>
+    <p class="section-desc fade-in" style="margin:0 auto 32px;">UCL Mechanical Engineering Summer Session 2026.</p>
+    <div class="poster-display fade-in" onclick="openLightbox(this.querySelector('img'))">
+      <img src="img/poster/poster_final.jpg" alt="MECH0073 Group 22 Poster" loading="lazy">
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ TEAM ═══════════════════ -->
+<section id="team" style="background:var(--bg2);">
+  <div class="section-inner">
+    <span class="section-label" style="display:block; text-align:center;">The Team</span>
+    <h2 class="section-title fade-in" style="text-align:center;">Group 22</h2>
+    <p class="section-desc fade-in" style="text-align:center; margin:0 auto 48px;">UCL Mechanical Engineering &bull; MECH0073 &bull; 2025&ndash;2026</p>
+    <div class="team-grid fade-in">
+      <div class="team-member"><div class="team-avatar">YZ</div><h4>Yifei Zhang</h4></div>
+      <div class="team-member"><div class="team-avatar">HG</div><h4>Haotian Gao</h4></div>
+      <div class="team-member"><div class="team-avatar">JZ</div><h4>Jiahe Zhou</h4></div>
+      <div class="team-member"><div class="team-avatar">QY</div><h4>Qi Yang</h4></div>
+      <div class="team-member"><div class="team-avatar">RW</div><h4>RuiFan Wang</h4></div>
+    </div>
+    <div style="text-align:center; margin-top:32px; padding:24px; background:var(--card); border-radius:12px; border:1px solid var(--border);" class="fade-in">
+      <p style="font-size:15px;"><strong>Supervisor:</strong> Prof. Ian Eames &bull; <strong>Module Lead:</strong> Dr Andrea Grech La Rosa</p>
+      <p style="font-size:13px; color:var(--text-dim); margin-top:8px;">UCL Department of Mechanical Engineering &bull; London, UK</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo"><img src="img/ucl_logo.png" alt="UCL"></div>
+  <p style="font-weight:600; font-size:15px;">Design of a Portable Unidirectional Ultraclean Airflow Canopy</p>
+  <div class="divider"></div>
+  <p>MECH0073 Group Design Project &bull; UCL Mechanical Engineering &bull; 2025&ndash;2026</p>
+  <p style="margin-top:8px;">Preliminary research prototype validated under laboratory conditions &mdash; not a clinical device or certified cleanroom.</p>
+</footer>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <div class="close">&times;</div>
+  <img id="lb-img" src="" alt="">
+  <div class="lb-caption" id="lb-caption"></div>
+</div>
+
+<script>
+function openLightbox(img) {
+  if (window.event) window.event.stopPropagation();
+  var lb = document.getElementById('lightbox');
+  document.getElementById('lb-img').src = img.src;
+  var p = img.closest('.gallery-item');
+  var cap = p ? p.querySelector('.caption') : null;
+  document.getElementById('lb-caption').textContent = (cap ? cap.textContent : img.alt) || '';
+  lb.classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('active');
+  document.body.style.overflow = '';
+}
+document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeLightbox(); });
+
+function toggleCollapse(header) {
+  header.classList.toggle('open');
+  var body = header.nextElementSibling;
+  body.classList.toggle('open');
+}
+
+var observer = new IntersectionObserver(function(entries) {
+  entries.forEach(function(e) { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.08 });
+document.querySelectorAll('.fade-in').forEach(function(el) { observer.observe(el); });
+
+// Close the mobile dropdown after a link is tapped
+document.querySelectorAll('nav ul a').forEach(function(a) {
+  a.addEventListener('click', function() {
+    document.getElementById('navbar').classList.remove('open');
+  });
+});
+
+window.addEventListener('scroll', function() {
+  var sections = document.querySelectorAll('section[id]');
+  var current = '';
+  sections.forEach(function(s) {
+    if (window.scrollY >= s.offsetTop - 200) current = s.id;
+  });
+  document.querySelectorAll('nav a').forEach(function(a) {
+    a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+  });
+});
+</script>
+
+<!-- ── Interactive STL viewer (self-contained three.js) ── -->
+<script src="vendor/three.min.js"></script>
+<script src="vendor/STLLoader.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script>
+(function(){
+  var PARTS = [
+    { name:'Perforated equalizing baffle', file:'models/p3_perforated_baffle.stl', note:'Stage 2 · 365 holes · β = 12.4%' },
+    { name:'Smash / impingement plate',     file:'models/p3_smash_plate.stl',       note:'Stage 1 · breaks the central fan jet' },
+    { name:'Housing — upper part 1',    file:'models/p3_housing_upper_1.stl' },
+    { name:'Housing — upper part 2',    file:'models/p3_housing_upper_2.stl' },
+    { name:'Housing — lower part',      file:'models/p3_housing_lower.stl' },
+    { name:'Lid / cover',                    file:'models/p3_lid.stl' },
+    { name:'Block / cube',                   file:'models/p3_cube.stl' }
+  ];
+  var canvas = document.getElementById('stlCanvas');
+  var wrap   = document.getElementById('stlCanvasWrap');
+  if (!canvas || !wrap || !window.THREE) return;
+
+  var renderer = new THREE.WebGLRenderer({ canvas:canvas, antialias:true, alpha:true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  var scene  = new THREE.Scene();
+  var camera = new THREE.PerspectiveCamera(45, 1, 0.1, 8000);
+  camera.position.set(0, 0, 220);
+  var controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true; controls.dampingFactor = 0.08;
+  controls.autoRotate = true; controls.autoRotateSpeed = 1.4;
+
+  scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+  var key = new THREE.DirectionalLight(0xffffff, 0.75); key.position.set(0.8, 1.2, 1); scene.add(key);
+  var fill = new THREE.DirectionalLight(0xffffff, 0.35); fill.position.set(-1, 0.2, 0.6); scene.add(fill);
+  var rim = new THREE.DirectionalLight(0x2aa6b8, 0.32); rim.position.set(-0.5, -0.6, -1); scene.add(rim);
+
+  var loader = new THREE.STLLoader();
+  var mesh = null;
+  var loadingEl = document.getElementById('stlLoading');
+  var dlEl = document.getElementById('stlDownload');
+
+  function resize(){
+    var w = wrap.clientWidth, h = wrap.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h; camera.updateProjectionMatrix();
+  }
+  function load(part){
+    loadingEl.style.display = 'flex'; loadingEl.textContent = 'Loading…';
+    dlEl.setAttribute('href', part.file);
+    loader.load(part.file, function(geo){
+      if (mesh){ scene.remove(mesh); mesh.geometry.dispose(); mesh.material.dispose(); }
+      geo.computeVertexNormals(); geo.center(); geo.computeBoundingSphere();
+      var r = (geo.boundingSphere && geo.boundingSphere.radius) || 50;
+      var mat = new THREE.MeshStandardMaterial({ color:0x515f6c, metalness:0.05, roughness:0.62 });
+      mesh = new THREE.Mesh(geo, mat);
+      mesh.scale.setScalar(85 / r);
+      scene.add(mesh);
+      camera.position.set(0, 0, 220); controls.target.set(0, 0, 0); controls.update();
+      loadingEl.style.display = 'none';
+    }, undefined, function(){
+      loadingEl.style.display = 'flex';
+      loadingEl.innerHTML = (location.protocol === 'file:')
+        ? 'Open the live (QR) link or run a local server to preview in 3D.<br>The download link below works either way.'
+        : 'Could not load model — use the download link below.';
+    });
+  }
+  if (location.protocol === 'file:') { loadingEl.style.whiteSpace = 'normal'; loadingEl.style.textAlign = 'center'; loadingEl.style.padding = '0 24px'; }
+
+  var pc = document.getElementById('stlParts');
+  PARTS.forEach(function(p, i){
+    var b = document.createElement('button');
+    b.className = 'stl-part-btn' + (i === 0 ? ' active' : '');
+    b.innerHTML = '<span class="pn">' + p.name + '</span>' + (p.note ? '<span class="pnote">' + p.note + '</span>' : '');
+    b.addEventListener('click', function(){
+      document.querySelectorAll('.stl-part-btn').forEach(function(x){ x.classList.remove('active'); });
+      b.classList.add('active'); load(p);
+    });
+    pc.appendChild(b);
+  });
+
+  resize();
+  window.addEventListener('resize', resize);
+  (function animate(){ requestAnimationFrame(animate); controls.update(); renderer.render(scene, camera); })();
+
+  // Lazy-load the first (largest) model only when the viewer scrolls into view
+  var started = false;
+  function start(){ if (started) return; started = true; resize(); load(PARTS[0]); }
+  if ('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(en){ en.forEach(function(e){ if (e.isIntersecting){ start(); io.disconnect(); } }); }, { threshold:0.15 });
+    io.observe(wrap);
+  } else { start(); }
+})();
+</script>
+</body>
+</html>
